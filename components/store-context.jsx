@@ -96,13 +96,13 @@ function animateFlyToCart(eventOrElement, product) {
     {
       transform: "translate3d(0, 0, 0) scale(1) rotate(0deg)",
       opacity: 1,
-      boxShadow: "0 10px 25px rgba(201, 163, 106, 0.4)",
+      boxShadow: "0 10px 25px rgba(99, 134, 195, 0.4)",
       offset: 0,
     },
     {
       transform: `translate3d(${deltaX * 0.12}px, ${liftY}px, 0) scale(1.22) rotate(-10deg)`,
       opacity: 1,
-      boxShadow: "0 25px 50px rgba(201, 163, 106, 0.75), 0 0 20px rgba(228, 199, 145, 0.5)",
+      boxShadow: "0 25px 50px rgba(99, 134, 195, 0.75), 0 0 20px rgba(99, 134, 195, 0.5)",
       offset: 0.28,
     },
     {
@@ -182,7 +182,10 @@ export function StoreProvider({ children }) {
   }, []);
 
   const refreshStorefront = useCallback(async () => {
-    const response = await fetch("/api/storefront");
+    const response = await fetch("/api/storefront", {
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache" },
+    });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Storefront content could not be loaded.");
     setProducts(result.products || PRODUCTS);
@@ -194,7 +197,38 @@ export function StoreProvider({ children }) {
     refreshStorefront().catch(() => {
       if (!cancelled) setToast("Live store content could not be loaded. Showing the saved preview.");
     });
-    return () => { cancelled = true; };
+
+    const poll = window.setInterval(() => {
+      if (!document.hidden) refreshStorefront().catch(() => {});
+    }, 15000);
+
+    const handleVisibility = () => {
+      if (!document.hidden) refreshStorefront().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    const handleStorefrontChanged = () => refreshStorefront().catch(() => {});
+    window.addEventListener("storefront-changed", handleStorefrontChanged);
+
+    const handleStorage = (event) => {
+      if (event.key === "maison-storefront-changed") handleStorefrontChanged();
+    };
+    window.addEventListener("storage", handleStorage);
+
+    let channel = null;
+    if (typeof window.BroadcastChannel === "function") {
+      channel = new BroadcastChannel("maison-storefront");
+      channel.addEventListener("message", handleStorefrontChanged);
+    }
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(poll);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("storefront-changed", handleStorefrontChanged);
+      window.removeEventListener("storage", handleStorage);
+      channel?.close();
+    };
   }, [refreshStorefront]);
 
   useEffect(() => {

@@ -170,7 +170,7 @@ export function SiteChrome({ children }) {
               Maison Ihsaan Ali is an artisanal haute parfumerie devoted to evocative olfactory craftsmanship. Each formula is hand-blended using premium floral and amber absolutes from Grasse, bottled in bespoke presentation coffrets for an unforgettable signature.
             </p>
             <div className="footer-cert-tags">
-              <span>⚜️ Pure Extrait Concentrates</span>
+              <span>✦ Pure Extrait Concentrates</span>
               <span>🌿 Cruelty Free</span>
               <span>🇵🇰 Artisanal Batching in Pakistan</span>
             </div>
@@ -344,7 +344,7 @@ export function SiteChrome({ children }) {
           <div className="mobile-nav-eyebrow">PARFUM ATELIER</div>
           <nav className="mobile-nav-list cap">
             <Link href="/shop" onClick={() => setMenuOpen(false)} className="mobile-nav-item">
-              <span className="mobile-nav-item-icon">⚜️</span>
+              <span className="mobile-nav-item-icon">✦</span>
               <div className="mobile-nav-item-texts">
                 <span className="mobile-nav-item-label">The Collection</span>
                 <span className="mobile-nav-item-sub">All 3 Expressions</span>

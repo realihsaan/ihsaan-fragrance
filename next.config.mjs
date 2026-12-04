@@ -11,6 +11,16 @@ const nextConfig = {
     "192.168.0.109:3001",
     "192.168.*",
   ],
+  async headers() {
+    return [
+      {
+        source: "/assets/uploads/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       { source: "/index.html", destination: "/", permanent: true },

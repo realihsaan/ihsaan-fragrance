@@ -57,8 +57,8 @@ export async function GET() {
     const images = files
       .filter((entry) => entry.isFile() && UPLOAD_NAME.test(entry.name))
       .map((entry) => {
-        const url = `/assets/uploads/${entry.name}`;
-        const usedBy = references.get(url) || [];
+        const url = `/api/uploads/${entry.name}`;
+        const usedBy = references.get(url) || references.get(`/assets/uploads/${entry.name}`) || [];
         return { name: entry.name, url, usedBy };
       })
       .sort((first, second) => first.name.localeCompare(second.name));
@@ -89,7 +89,7 @@ export async function POST(request) {
     await mkdir(directory, { recursive: true });
     const fileName = `${key === "library" ? "image" : key}-${randomUUID()}.${extension}`;
     await writeFile(join(directory, fileName), Buffer.from(await file.arrayBuffer()), { flag: "wx" });
-    return NextResponse.json({ url: `/assets/uploads/${fileName}` });
+    return NextResponse.json({ url: `/api/uploads/${fileName}` });
   } catch (error) {
     console.error("Could not upload admin image:", error);
     return NextResponse.json({ error: "Image upload failed. Check local storage permissions and try again." }, { status: 503 });

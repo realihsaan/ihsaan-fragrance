@@ -32,6 +32,22 @@ CREATE TABLE IF NOT EXISTS storefront_content (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE IF NOT EXISTS store_settings (
+  setting_key VARCHAR(60) PRIMARY KEY,
+  setting_value TEXT NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO store_settings (setting_key, setting_value) VALUES
+  ('bank_name', 'Meezan Bank Limited'),
+  ('bank_account_title', 'AHSAN ALI'),
+  ('bank_account_number', '02160115757916'),
+  ('bank_iban', 'PK84MEZN0002160115757916'),
+  ('bank_branch', 'CAVALRY BRANCH-LAHORE'),
+  ('wallet_merchant_name', 'AHSAN ALI'),
+  ('wallet_merchant_mobile', '03276474637')
+ON DUPLICATE KEY UPDATE setting_key = VALUES(setting_key);
+
 CREATE TABLE IF NOT EXISTS users (
   id CHAR(36) PRIMARY KEY,
   email VARCHAR(254) NOT NULL UNIQUE,

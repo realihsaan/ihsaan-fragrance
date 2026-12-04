@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { COUPONS, SHIPPING, money } from "../../../components/catalog";
 import { getDatabasePool } from "../../../lib/server/db";
 import { sendOrderConfirmationEmail } from "../../../lib/server/email";
-import { getBankDetails, processEasyPaisaPayment, processJazzCashPayment } from "../../../lib/server/payments";
+import { getBankDetailsAsync, getWalletMerchant, processEasyPaisaPayment, processJazzCashPayment } from "../../../lib/server/payments";
 import { getCurrentUser } from "../../../lib/server/session";
 import { getAllowedShippingCountries, getAppUrl, getStripe } from "../../../lib/server/stripe";
 
@@ -14,12 +14,17 @@ const MAX_ORDER_QUANTITY = 20;
 const VALID_PAYMENT_METHODS = ["cash_on_delivery", "bank_transfer", "jazzcash", "easypaisa", "stripe"];
 
 export async function GET() {
+  const [bankDetails, walletMerchant] = await Promise.all([
+    getBankDetailsAsync(),
+    getWalletMerchant(),
+  ]);
   return NextResponse.json({
     cardPaymentsAvailable: Boolean(process.env.STRIPE_SECRET_KEY),
     bankTransferAvailable: true,
     jazzcashAvailable: true,
     easypaisaAvailable: true,
-    bankDetails: getBankDetails(),
+    bankDetails,
+    walletMerchant,
   });
 }
 

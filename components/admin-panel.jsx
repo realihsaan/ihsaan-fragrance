@@ -732,6 +732,8 @@ export default function AdminPanel() {
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [settings, setSettings] = useState({});
+  const [settingsSaving, setSettingsSaving] = useState(false);
 
   const adminRequest = useCallback(async (url, options = {}) => {
     const response = await fetch(url, options);
@@ -739,6 +741,43 @@ export default function AdminPanel() {
     if (!response.ok) throw new Error(result.error || "Admin request failed.");
     return result;
   }, []);
+
+  const fetchSettings = useCallback(async () => {
+    const result = await adminRequest("/api/admin/settings");
+    setSettings(result.settings || {});
+  }, [adminRequest]);
+
+  const saveSettings = useCallback(async (updates) => {
+    setSettingsSaving(true);
+    setError("");
+    try {
+      const result = await adminRequest("/api/admin/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+      });
+      setSettings((prev) => ({ ...prev, ...updates }));
+      setMessage("Payment details saved successfully.");
+      if (result.updated) setMessage(`Saved: ${result.updated.join(", ")}.`);
+    } catch (saveError) {
+      setError(saveError.message || "Could not save settings.");
+    } finally {
+      setSettingsSaving(false);
+    }
+  }, [adminRequest]);
+
+  const handleSaveSettings = useCallback(() => {
+    const updates = {
+      bank_name: settings.bank_name,
+      bank_account_title: settings.bank_account_title,
+      bank_account_number: settings.bank_account_number,
+      bank_iban: settings.bank_iban,
+      bank_branch: settings.bank_branch,
+      wallet_merchant_name: settings.wallet_merchant_name,
+      wallet_merchant_mobile: settings.wallet_merchant_mobile,
+    };
+    saveSettings(updates);
+  }, [settings, saveSettings]);
 
   const loadAdminData = useCallback(async () => {
     setLoading(true);
@@ -776,6 +815,7 @@ export default function AdminPanel() {
       setRevenueCents(result.revenueCents || 0);
       setDeliveredRevenueCents(result.deliveredRevenueCents || 0);
       setProductSales(result.productSales || []);
+      await fetchSettings();
       setAuthorized(true);
     } catch (loadError) {
       setAuthorized(false);
@@ -1023,7 +1063,7 @@ export default function AdminPanel() {
       setProducts((current) => [result.product, ...current.filter((product) => product.id !== result.product.id)]);
       setNewProduct(EMPTY_NEW_PRODUCT);
       setMessage(`${result.product.name} added to your catalog.`);
-      await refreshStorefront();
+      await refreshSavedViews();
     } catch (createError) {
       setError(createError.message || "Product could not be added.");
     } finally {
@@ -1040,7 +1080,7 @@ export default function AdminPanel() {
       await adminRequest(`/api/admin?id=${encodeURIComponent(product.id)}`, { method: "DELETE" });
       setProducts((current) => current.filter((entry) => entry.id !== product.id));
       setMessage(`${product.name} deleted.`);
-      await refreshStorefront();
+      await refreshSavedViews();
     } catch (deleteError) {
       setError(deleteError.message || "Product could not be deleted.");
     } finally {
@@ -1070,6 +1110,14 @@ export default function AdminPanel() {
   async function refreshSavedViews() {
     try {
       await Promise.all([refreshStorefront(), refreshMediaImages()]);
+      const revision = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      window.dispatchEvent(new Event("storefront-changed"));
+      window.localStorage.setItem("maison-storefront-changed", revision);
+      if (typeof window.BroadcastChannel === "function") {
+        const channel = new BroadcastChannel("maison-storefront");
+        channel.postMessage({ revision });
+        channel.close();
+      }
     } catch (refreshError) {
       console.error("Admin changes were saved, but a view could not be refreshed:", refreshError);
       setError("Changes were saved, but the storefront or image library did not refresh. Reload the page to confirm.");
@@ -1404,6 +1452,7 @@ export default function AdminPanel() {
     { id: "products", label: "Products & stock", icon: "▦" },
     { id: "media", label: "Storefront media", icon: "▧" },
     { id: "reviews", label: "Reviews", icon: "☆", count: pendingReviews.length },
+    { id: "settings", label: "Settings", icon: "⚙" },
   ];
 
   if (authLoading) {
@@ -2034,7 +2083,7 @@ export default function AdminPanel() {
                       <select
                         value={newReviewForm.productId}
                         onChange={(e) => setNewReviewForm({ ...newReviewForm, productId: e.target.value })}
-                        style={{ display: "block", width: "100%", padding: "10px", marginTop: 4, borderRadius: 6, border: "1px solid #c9a36a" }}
+                        style={{ display: "block", width: "100%", padding: "10px", marginTop: 4, borderRadius: 6, border: "1px solid #6386C3" }}
                       >
                         {products.map((p) => (
                           <option key={p.id} value={p.id}>{p.name} ({p.short})</option>
@@ -2050,7 +2099,7 @@ export default function AdminPanel() {
                         placeholder="e.g. Tariq Mehmood (Lahore)"
                         value={newReviewForm.customerName}
                         onChange={(e) => setNewReviewForm({ ...newReviewForm, customerName: e.target.value })}
-                        style={{ display: "block", width: "100%", padding: "10px", marginTop: 4, borderRadius: 6, border: "1px solid #c9a36a" }}
+                        style={{ display: "block", width: "100%", padding: "10px", marginTop: 4, borderRadius: 6, border: "1px solid #6386C3" }}
                       />
                     </label>
 
@@ -2059,7 +2108,7 @@ export default function AdminPanel() {
                       <select
                         value={newReviewForm.rating}
                         onChange={(e) => setNewReviewForm({ ...newReviewForm, rating: Number(e.target.value) })}
-                        style={{ display: "block", width: "100%", padding: "10px", marginTop: 4, borderRadius: 6, border: "1px solid #c9a36a" }}
+                        style={{ display: "block", width: "100%", padding: "10px", marginTop: 4, borderRadius: 6, border: "1px solid #6386C3" }}
                       >
                         <option value="5">★★★★★ 5 Stars (Exceptional)</option>
                         <option value="4">★★★★☆ 4 Stars (Very Good)</option>
@@ -2077,7 +2126,7 @@ export default function AdminPanel() {
                         placeholder="Customer's genuine feedback on longevity, sillage, bottle quality..."
                         value={newReviewForm.reviewText}
                         onChange={(e) => setNewReviewForm({ ...newReviewForm, reviewText: e.target.value })}
-                        style={{ display: "block", width: "100%", padding: "10px", marginTop: 4, borderRadius: 6, border: "1px solid #c9a36a" }}
+                        style={{ display: "block", width: "100%", padding: "10px", marginTop: 4, borderRadius: 6, border: "1px solid #6386C3" }}
                       />
                     </label>
 
@@ -2167,13 +2216,46 @@ export default function AdminPanel() {
                 </div>
               ) : (
                 <div className="admin-empty-reviews">
-                  <span aria-hidden="true">⚜️</span>
+                  <span aria-hidden="true">✦</span>
                   <h3>No live reviews published yet</h3>
                   <p>When you approve customer reviews or add them using the &ldquo;+ Add Real Review&rdquo; button, they will appear here and on the storefront.</p>
                 </div>
               )
             )}
           </section>
+          )}
+
+          {activeView === "settings" && (
+            <section className="admin-section" aria-labelledby="admin-settings-heading">
+              <div className="admin-section-heading"><div><span className="admin-eyebrow">PAYMENT SETTINGS</span><h2 id="admin-settings-heading">Bank &amp; Mobile Wallet Details</h2><p>Manage the bank account and mobile wallet details shown to customers at checkout.</p></div></div>
+              <form onSubmit={(e) => { e.preventDefault(); handleSaveSettings(); }} style={{ display: "grid", gap: "14px", marginTop: 10 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+                  {[
+                    { key: "bank_name", label: "Bank Name" },
+                    { key: "bank_account_title", label: "Account Title" },
+                    { key: "bank_account_number", label: "Account Number" },
+                    { key: "bank_iban", label: "IBAN" },
+                    { key: "bank_branch", label: "Branch" },
+                    { key: "wallet_merchant_name", label: "Wallet Merchant Name (JazzCash / EasyPaisa)" },
+                    { key: "wallet_merchant_mobile", label: "Wallet Merchant Mobile" },
+                  ].map((field) => (
+                    <div key={field.key} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                      <label style={{ fontSize: "12.5px", textTransform: "uppercase", letterSpacing: "0.12em", color: "#6386C3", fontWeight: 600 }}>{field.label}</label>
+                      <input
+                        type={field.key === "wallet_merchant_mobile" ? "tel" : "text"}
+                        style={{ background: "#101A2D", border: "1px solid rgba(99, 134, 195, 0.35)", color: "#F5EFE6", padding: "8px 10px", fontSize: "14px", borderRadius: "6px", outline: "none" }}
+                        defaultValue={settings[field.key] || ""}
+                        onChange={(e) => setSettings((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                      />
+                    </div>
+                  ))}
+                </div>
+                <p style={{ fontSize: "12px", color: "#8E8A86", margin: "6px 0 0" }}>These details appear on the checkout page for Direct Bank Transfer, JazzCash, and EasyPaisa payments.</p>
+                <button style={{ background: "linear-gradient(135deg,#EAF0FA,#7895C8)", color: "#172746", border: 0, padding: "12px 24px", fontSize: "13.5px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 500, borderRadius: 6, cursor: "pointer", width: "fit-content", opacity: settingsSaving ? 0.6 : 1 }} type="submit" disabled={settingsSaving}>
+                  {settingsSaving ? "Saving…" : "Save Payment Details"}
+                </button>
+              </form>
+            </section>
           )}
         </div>
       </div>

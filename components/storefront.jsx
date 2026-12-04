@@ -24,6 +24,8 @@ function ProductCard({ product }) {
             sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
             style={{ objectFit: "contain", objectPosition: product.pos || "50% 50%" }}
             className="luxury-card-img"
+            unoptimized
+            key={`${product.id}-${product.img}`}
           />
         </Link>
         <div className="luxury-badge-stack">
@@ -116,56 +118,56 @@ const PRODUCT_THEMES = {
   ext: {
     id: "ext",
     name: "Extrait de Parfum",
-    primary: "#E6A838",
-    highlight: "#FFD078",
-    glow: "rgba(230, 168, 56, 0.65)",
-    glowStrong: "rgba(230, 168, 56, 0.45)",
-    glowSoft: "rgba(230, 168, 56, 0.22)",
-    surface: "#332F2B",
-    surfaceAlt: "#262320",
-    border: "rgba(230, 168, 56, 0.55)",
-    borderSoft: "rgba(230, 168, 56, 0.28)",
-    badgeBg: "rgba(230, 168, 56, 0.18)",
-    taglineColor: "#FFD078",
-    btnGradient: "linear-gradient(135deg, #FFD078 0%, #E6A838 50%, #B87A1E 100%)",
-    btnColor: "#1B1814",
-    halo: "radial-gradient(circle, rgba(230, 168, 56, 0.48) 0%, rgba(230, 168, 56, 0.18) 50%, transparent 75%)",
+    primary: "#5277B8",
+    highlight: "#EAF0FA",
+    glow: "rgba(82, 119, 184, 0.55)",
+    glowStrong: "rgba(82, 119, 184, 0.35)",
+    glowSoft: "rgba(82, 119, 184, 0.18)",
+    surface: "#172746",
+    surfaceAlt: "#101D35",
+    border: "rgba(82, 119, 184, 0.48)",
+    borderSoft: "rgba(82, 119, 184, 0.24)",
+    badgeBg: "rgba(82, 119, 184, 0.16)",
+    taglineColor: "#EAF0FA",
+    btnGradient: "linear-gradient(135deg, #EAF0FA 0%, #9FB5DC 50%, #5277B8 100%)",
+    btnColor: "#172746",
+    halo: "radial-gradient(circle, rgba(82, 119, 184, 0.42) 0%, rgba(82, 119, 184, 0.16) 50%, transparent 75%)",
   },
   edp: {
     id: "edp",
     name: "Eau de Parfum",
-    primary: "#C5AB7A",
-    highlight: "#DEC89C",
-    glow: "rgba(197, 171, 122, 0.60)",
-    glowStrong: "rgba(197, 171, 122, 0.40)",
-    glowSoft: "rgba(197, 171, 122, 0.20)",
-    surface: "#3B3A39",
-    surfaceAlt: "#2A2928",
-    border: "rgba(197, 171, 122, 0.55)",
-    borderSoft: "rgba(197, 171, 122, 0.28)",
-    badgeBg: "rgba(197, 171, 122, 0.16)",
-    taglineColor: "#DEC89C",
-    btnGradient: "linear-gradient(135deg, #DEC89C 0%, #C5AB7A 50%, #A18758 100%)",
-    btnColor: "#262524",
-    halo: "radial-gradient(circle, rgba(197, 171, 122, 0.45) 0%, rgba(197, 171, 122, 0.16) 50%, transparent 75%)",
+    primary: "#7190C7",
+    highlight: "#F4F7FC",
+    glow: "rgba(113, 144, 199, 0.52)",
+    glowStrong: "rgba(113, 144, 199, 0.34)",
+    glowSoft: "rgba(113, 144, 199, 0.17)",
+    surface: "#1B2C4C",
+    surfaceAlt: "#12203A",
+    border: "rgba(113, 144, 199, 0.46)",
+    borderSoft: "rgba(113, 144, 199, 0.23)",
+    badgeBg: "rgba(113, 144, 199, 0.15)",
+    taglineColor: "#F4F7FC",
+    btnGradient: "linear-gradient(135deg, #F4F7FC 0%, #B7C7E3 50%, #7190C7 100%)",
+    btnColor: "#172746",
+    halo: "radial-gradient(circle, rgba(113, 144, 199, 0.4) 0%, rgba(113, 144, 199, 0.15) 50%, transparent 75%)",
   },
   edt: {
     id: "edt",
     name: "Eau de Toilette",
-    primary: "#E8D5A3",
-    highlight: "#FFF1CE",
-    glow: "rgba(232, 213, 163, 0.68)",
-    glowStrong: "rgba(232, 213, 163, 0.45)",
-    glowSoft: "rgba(232, 213, 163, 0.22)",
-    surface: "#323534",
-    surfaceAlt: "#242726",
-    border: "rgba(232, 213, 163, 0.55)",
-    borderSoft: "rgba(232, 213, 163, 0.28)",
-    badgeBg: "rgba(232, 213, 163, 0.18)",
-    taglineColor: "#FFF1CE",
-    btnGradient: "linear-gradient(135deg, #FFF1CE 0%, #E8D5A3 50%, #C4AE77 100%)",
-    btnColor: "#1A1D1C",
-    halo: "radial-gradient(circle, rgba(232, 213, 163, 0.48) 0%, rgba(232, 213, 163, 0.18) 50%, transparent 75%)",
+    primary: "#91A9D1",
+    highlight: "#F8FAFE",
+    glow: "rgba(145, 169, 209, 0.52)",
+    glowStrong: "rgba(145, 169, 209, 0.34)",
+    glowSoft: "rgba(145, 169, 209, 0.17)",
+    surface: "#21324F",
+    surfaceAlt: "#16243D",
+    border: "rgba(145, 169, 209, 0.46)",
+    borderSoft: "rgba(145, 169, 209, 0.23)",
+    badgeBg: "rgba(145, 169, 209, 0.15)",
+    taglineColor: "#F8FAFE",
+    btnGradient: "linear-gradient(135deg, #F8FAFE 0%, #C8D5EA 50%, #91A9D1 100%)",
+    btnColor: "#172746",
+    halo: "radial-gradient(circle, rgba(145, 169, 209, 0.4) 0%, rgba(145, 169, 209, 0.15) 50%, transparent 75%)",
   },
 };
 
@@ -399,23 +401,22 @@ function CollectionShowcase3D({ products, collectionCopy }) {
   };
 
   const handleMouseLeave = () => {
-    if (!isDragging) {
-      setTilt({ x: 0, y: 0 });
-      setIsHovered(false);
-    }
+    setTilt({ x: 0, y: 0 });
+    setIsHovered(false);
   };
 
   if (!products.length) return null;
 
   return (
-    <section className="luxury-collection-showcase-3d" aria-label="3D Fragrance Collection Showcase">
+    <section
+      className={`luxury-collection-showcase-3d ${isHovered ? "is-hovered" : ""}`}
+      aria-label="3D Fragrance Collection Showcase"
+    >
       <div className="wrap showcase-grid-layout">
         
         {/* Left Column: Dynamically Animated Perfume Story & Formulation Specs */}
         <div 
           className={`showcase-text-stage ${isTransitioning ? "is-transitioning" : "is-active"}`}
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
         >
           {/* Quick Expression Switcher Tabs */}
           <div className="showcase-expression-nav" role="tablist" aria-label="Fragrance Expressions">
@@ -572,8 +573,6 @@ function CollectionShowcase3D({ products, collectionCopy }) {
         {/* Right Column: 3D Perspective Floating Card Stage with Mouse Grab & 3D Flip */}
         <div 
           className={`showcase-3d-stage ${isDragging ? "is-user-dragging" : ""}`}
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -737,6 +736,8 @@ function CollectionShowcase3D({ products, collectionCopy }) {
                     "--card-halo": cardTheme.halo,
                     "--card-border-soft": cardTheme.borderSoft,
                   }}
+                  onMouseEnter={handleMouseEnter}
+                  onMouseLeave={handleMouseLeave}
                   onClick={(e) => {
                     if (hasMovedRef.current) {
                       e.preventDefault();
@@ -770,6 +771,8 @@ function CollectionShowcase3D({ products, collectionCopy }) {
                         sizes="(max-width: 768px) 88vw, 480px"
                         style={{ objectFit: "contain" }}
                         priority={isCurrent}
+                        unoptimized
+                        key={`${prod.id}-${prod.img}-${activeIndex}`}
                         className="showcase-bottle-img"
                       />
                     </Link>
@@ -799,52 +802,6 @@ function CollectionShowcase3D({ products, collectionCopy }) {
                     </button>
                   </div>
 
-                  {/* Card Info Overlay with matching product color scheme */}
-                  <div className="showcase-card-info">
-                    <div className="showcase-card-name-row">
-                      <h3>{prod.name}</h3>
-                      <span className="showcase-card-price" style={{ color: cardTheme.primary }}>
-                        {money(prod.price)}
-                      </span>
-                    </div>
-                    <p className="showcase-card-tag" style={{ color: cardTheme.highlight }}>
-                      {prod.tag}
-                    </p>
-                    <div className="showcase-card-actions">
-                      <button
-                        type="button"
-                        className="btn showcase-quick-add-btn"
-                        disabled={!prod.stock}
-                        style={{
-                          background: cardTheme.btnGradient,
-                          color: cardTheme.btnColor,
-                        }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          add(prod.id, 1, e);
-                        }}
-                      >
-                        <svg className="i" aria-hidden="true" viewBox="0 0 24 24" style={{ width: 14, height: 14, fill: "currentColor" }}>
-                          <path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2" />
-                        </svg>
-                        <span>Add to bag</span>
-                      </button>
-                      <Link 
-                        href={`/product?id=${prod.id}`}
-                        className="btn line showcase-quick-inspect"
-                        style={{
-                          borderColor: cardTheme.border,
-                          color: cardTheme.highlight,
-                        }}
-                        onClick={(e) => {
-                          if (hasMovedRef.current) e.preventDefault();
-                          else e.stopPropagation();
-                        }}
-                      >
-                        Inspect
-                      </Link>
-                    </div>
-                  </div>
                 </div>
               );
             })}
@@ -943,7 +900,7 @@ function HomePage() {
 
         <div className="copy luxury-hero-copy">
           <div className="luxury-hero-badge">
-            <span className="badge-flair">⚜️</span>
+            <span className="badge-flair">✦</span>
             <span className="cap gold">HAUTE PARFUMERIE · PARIS / LAHORE</span>
           </div>
           <h1>{heroCopy.heading}</h1>
@@ -959,7 +916,7 @@ function HomePage() {
           </div>
 
           <div className="luxury-hero-perks">
-            <span>⚜️ French Grasse Concentrates</span>
+            <span>✦ French Grasse Concentrates</span>
             <span className="perk-bullet">·</span>
             <span>⏳ 14+ Hour Sillage</span>
             <span className="perk-bullet">·</span>
@@ -971,7 +928,7 @@ function HomePage() {
       {/* Haute Parfumerie Brand Trust Pillars */}
       <section className="luxury-pillars-strip wrap" aria-label="Artisanal Standards">
         <div className="luxury-pillar-card">
-          <span className="pillar-icon">⚜️</span>
+          <span className="pillar-icon">✦</span>
           <div className="pillar-text">
             <strong>French Grasse Concentrates</strong>
             <p>Macerated with pure floral, amber, and resin absolutes from France for unrivaled depth.</p>
@@ -1093,7 +1050,7 @@ function HomePage() {
         <div className="praise-section-header">
           <span className="cap gold">CLIENT REFLECTIONS</span>
           <h2>Words from Fragrance Patrons</h2>
-          <p style={{ color: "#d8c8b0", maxWidth: 640, margin: "10px auto 0", fontSize: 16 }}>
+          <p style={{ color: "#DCE7F8", maxWidth: 640, margin: "10px auto 0", fontSize: 16 }}>
             Genuine experiences from clients who have worn Maison Ihsaan Ali. Every review is authentic and moderated before publishing.
           </p>
         </div>
@@ -1111,8 +1068,8 @@ function HomePage() {
             ))}
           </div>
         ) : (
-          <div style={{ textAlign: "center", padding: "40px 24px", background: "rgba(24, 17, 11, 0.7)", border: "1px solid rgba(201, 163, 106, 0.22)", borderRadius: 10, maxWidth: 640, margin: "30px auto 0" }}>
-            <p style={{ color: "#ebdcc4", fontSize: 17, lineHeight: 1.6, margin: "0 0 18px" }}>
+          <div style={{ textAlign: "center", padding: "40px 24px", background: "rgba(24, 17, 11, 0.7)", border: "1px solid rgba(99, 134, 195, 0.22)", borderRadius: 10, maxWidth: 640, margin: "30px auto 0" }}>
+            <p style={{ color: "#EAF0FA", fontSize: 17, lineHeight: 1.6, margin: "0 0 18px" }}>
               Every bottle carries a story. After experiencing Velvet Smoke, share your reflections directly on the fragrance page.
             </p>
             <Link href="/shop" className="btn cap">Explore The Collection</Link>
@@ -1488,6 +1445,7 @@ function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState("cash_on_delivery");
   const [cardAvailable, setCardAvailable] = useState(false);
   const [bankDetails, setBankDetails] = useState(null);
+  const [walletMerchant, setWalletMerchant] = useState(null);
 
   // Extra payment details
   const [paymentReference, setPaymentReference] = useState("");
@@ -1513,6 +1471,7 @@ function CheckoutPage() {
       .then((result) => {
         setCardAvailable(result.cardPaymentsAvailable === true);
         if (result.bankDetails) setBankDetails(result.bankDetails);
+        if (result.walletMerchant) setWalletMerchant(result.walletMerchant);
       })
       .catch(() => setCardAvailable(false));
   }, [user]);
@@ -1579,7 +1538,7 @@ function CheckoutPage() {
         </p>
 
         {isBank && (
-          <div className="notice" style={{ margin: "24px 0", padding: "20px", background: "#fcf8f0", border: "1px solid #d9c9a8" }}>
+          <div className="notice" style={{ margin: "24px 0", padding: "20px", background: "#fcf8f0", border: "1px solid #B7C7E0" }}>
             <h3 style={{ margin: "0 0 10px", fontSize: "18px", textTransform: "uppercase", letterSpacing: "1px" }}>Direct Bank Transfer (IBFT) Details</h3>
             <p style={{ margin: "0 0 10px" }}>Please transfer the order total of <b>{money(confirmedOrder.total / 100)}</b> to our bank account:</p>
             <ul style={{ margin: "0 0 12px", paddingLeft: "20px", lineHeight: "1.8" }}>
@@ -1661,13 +1620,13 @@ function CheckoutPage() {
             </div>
             <div className="checkout-fields">
               {user ? (
-                <div className="checkout-account-details checkout-full" style={{ padding: "14px 18px", background: "#3B3A39", border: "1px solid rgba(197, 171, 122, 0.35)", borderRadius: "8px", marginBottom: "12px" }}>
-                  <div><span style={{ color: "#DEC89C", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em" }}>Signed in as: </span><b style={{ color: "#F5EFE6" }}>{user.user_metadata?.full_name || "Customer"} ({user.email})</b></div>
-                  <Link href="/account" style={{ fontSize: "13px", color: "#C5AB7A", textDecoration: "underline" }}>Manage account</Link>
+                <div className="checkout-account-details checkout-full" style={{ padding: "14px 18px", background: "#22385E", border: "1px solid rgba(99, 134, 195, 0.35)", borderRadius: "8px", marginBottom: "12px" }}>
+                  <div><span style={{ color: "#EAF0FA", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em" }}>Signed in as: </span><b style={{ color: "#F5EFE6" }}>{user.user_metadata?.full_name || "Customer"} ({user.email})</b></div>
+                  <Link href="/account" style={{ fontSize: "13px", color: "#6386C3", textDecoration: "underline" }}>Manage account</Link>
                 </div>
               ) : (
-                <div className="checkout-full" style={{ fontSize: "14px", color: "#DEC89C", marginBottom: "12px" }}>
-                  Already have an account? <Link className="ul" href="/account?next=%2Fcheckout" style={{ color: "#DEC89C" }}><strong>Sign in</strong></Link> or continue as guest below.
+                <div className="checkout-full" style={{ fontSize: "14px", color: "#EAF0FA", marginBottom: "12px" }}>
+                  Already have an account? <Link className="ul" href="/account?next=%2Fcheckout" style={{ color: "#EAF0FA" }}><strong>Sign in</strong></Link> or continue as guest below.
                 </div>
               )}
 
@@ -1790,13 +1749,13 @@ function CheckoutPage() {
                 <span>Direct Bank Transfer (IBFT)</span>
               </label>
               {paymentMethod === "bank_transfer" && (
-                <div style={{ margin: "10px 0 16px 26px", padding: "16px", background: "#262524", border: "1px solid rgba(197, 171, 122, 0.35)", borderRadius: "8px", fontSize: "14px", color: "#F5EFE6" }}>
-                  <p style={{ margin: "0 0 8px", fontWeight: "bold", color: "#DEC89C", fontSize: "15px" }}>Our Bank Account Details:</p>
-                  <p style={{ margin: "0 0 5px", color: "#C5AB7A" }}><b style={{ color: "#F5EFE6" }}>Bank:</b> {bankDetails?.bankName || "Meezan Bank Ltd"}</p>
-                  <p style={{ margin: "0 0 5px", color: "#C5AB7A" }}><b style={{ color: "#F5EFE6" }}>Account Title:</b> {bankDetails?.accountTitle || "Maison Ihsaan Ali Pvt Ltd"}</p>
-                  <p style={{ margin: "0 0 5px", color: "#C5AB7A" }}><b style={{ color: "#F5EFE6" }}>Account No:</b> {bankDetails?.accountNumber || "01020304050607"}</p>
-                  <p style={{ margin: "0 0 10px", color: "#C5AB7A" }}><b style={{ color: "#F5EFE6" }}>IBAN:</b> {bankDetails?.iban || "PK65MEZN0001020304050607"}</p>
-                  <label style={{ display: "block", marginTop: "12px", color: "#DEC89C" }}>
+                <div className="checkout-payment-details" style={{ margin: "10px 0 16px 26px", padding: "16px", background: "#172746", border: "1px solid rgba(99, 134, 195, 0.35)", borderRadius: "8px", fontSize: "14px", color: "#F5EFE6" }}>
+                  <p style={{ margin: "0 0 8px", fontWeight: "bold", color: "#EAF0FA", fontSize: "15px" }}>Our Bank Account Details:</p>
+                  <p style={{ margin: "0 0 5px", color: "#6386C3" }}><b style={{ color: "#F5EFE6" }}>Bank:</b> {bankDetails?.bankName || "Meezan Bank Ltd"}</p>
+                  <p style={{ margin: "0 0 5px", color: "#6386C3" }}><b style={{ color: "#F5EFE6" }}>Account Title:</b> {bankDetails?.accountTitle || "Maison Ihsaan Ali Pvt Ltd"}</p>
+                  <p style={{ margin: "0 0 5px", color: "#6386C3" }}><b style={{ color: "#F5EFE6" }}>Account No:</b> {bankDetails?.accountNumber || "01020304050607"}</p>
+                  <p style={{ margin: "0 0 10px", color: "#6386C3" }}><b style={{ color: "#F5EFE6" }}>IBAN:</b> {bankDetails?.iban || "PK65MEZN0001020304050607"}</p>
+                  <label style={{ display: "block", marginTop: "12px", color: "#EAF0FA" }}>
                     Transaction ID / Reference Number (optional)
                     <input
                       type="text"
@@ -1814,8 +1773,8 @@ function CheckoutPage() {
                 <span>JazzCash Mobile Account</span>
               </label>
               {paymentMethod === "jazzcash" && (
-                <div style={{ margin: "10px 0 16px 26px", padding: "16px", background: "#262524", border: "1px solid rgba(197, 171, 122, 0.35)", borderRadius: "8px", fontSize: "14px", color: "#F5EFE6" }}>
-                  <label style={{ display: "block", marginBottom: "10px", color: "#DEC89C" }}>
+                <div className="checkout-payment-details" style={{ margin: "10px 0 16px 26px", padding: "16px", background: "#172746", border: "1px solid rgba(99, 134, 195, 0.35)", borderRadius: "8px", fontSize: "14px", color: "#F5EFE6" }}>
+                  <label style={{ display: "block", marginBottom: "10px", color: "#EAF0FA" }}>
                     JazzCash Registered Mobile Number
                     <input
                       type="tel"
@@ -1826,7 +1785,7 @@ function CheckoutPage() {
                       style={{ marginTop: "6px" }}
                     />
                   </label>
-                  <label style={{ display: "block", color: "#DEC89C" }}>
+                  <label style={{ display: "block", color: "#EAF0FA" }}>
                     Last 6 digits of CNIC (optional for Sandbox)
                     <input
                       type="text"
@@ -1837,6 +1796,9 @@ function CheckoutPage() {
                       style={{ marginTop: "6px" }}
                     />
                   </label>
+                  <p style={{ marginTop: "12px", fontSize: "15px", color: "#F5EFE6", fontWeight: 600 }}>
+                    Send payment to <b style={{ color: "#EAF0FA" }}>{walletMerchant?.name || "AHSAN ALI"}</b> at mobile <b style={{ color: "#EAF0FA" }}>{walletMerchant?.mobile || "03276474637"}</b>.
+                  </p>
                 </div>
               )}
 
@@ -1845,8 +1807,8 @@ function CheckoutPage() {
                 <span>EasyPaisa Mobile Account</span>
               </label>
               {paymentMethod === "easypaisa" && (
-                <div style={{ margin: "10px 0 16px 26px", padding: "16px", background: "#262524", border: "1px solid rgba(197, 171, 122, 0.35)", borderRadius: "8px", fontSize: "14px", color: "#F5EFE6" }}>
-                  <label style={{ display: "block", color: "#DEC89C" }}>
+                <div className="checkout-payment-details" style={{ margin: "10px 0 16px 26px", padding: "16px", background: "#172746", border: "1px solid rgba(99, 134, 195, 0.35)", borderRadius: "8px", fontSize: "14px", color: "#F5EFE6" }}>
+                  <label style={{ display: "block", color: "#EAF0FA" }}>
                     EasyPaisa Registered Mobile Number
                     <input
                       type="tel"
@@ -1857,6 +1819,9 @@ function CheckoutPage() {
                       style={{ marginTop: "6px" }}
                     />
                   </label>
+                  <p style={{ marginTop: "12px", fontSize: "15px", color: "#F5EFE6", fontWeight: 600 }}>
+                    Send payment to <b style={{ color: "#EAF0FA" }}>{walletMerchant?.name || "AHSAN ALI"}</b> at mobile <b style={{ color: "#EAF0FA" }}>{walletMerchant?.mobile || "03276474637"}</b>.
+                  </p>
                 </div>
               )}
 
