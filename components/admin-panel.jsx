@@ -1926,7 +1926,7 @@ export default function AdminPanel() {
                       <img src={product.img} alt="" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
                       <div><b>{product.name}</b><small>{product.type === "set" ? "Gift set" : product.size} · {product.id}</small></div>
                     </div>
-                    <label className="admin-inline-input"><span className="admin-mobile-label">Price</span><span className="admin-input-prefix">$</span><input aria-label={`${product.name} price`} type="number" min="0.01" step="0.01" value={product.price} onChange={(event) => updateProduct(product.id, "price", Number(event.target.value))} /></label>
+                    <label className="admin-inline-input"><span className="admin-mobile-label">Price</span><span className="admin-input-prefix">{CURRENCY.symbol.trim()}</span><input aria-label={`${product.name} price`} type="number" min="0.01" step="0.01" value={product.price} onChange={(event) => updateProduct(product.id, "price", Number(event.target.value))} /></label>
                     <label className="admin-inline-input"><span className="admin-mobile-label">Available stock</span><input aria-label={`${product.name} stock`} type="number" min="0" step="1" value={product.stock} onChange={(event) => updateProduct(product.id, "stock", Number(event.target.value))} /><span className="admin-units">units</span></label>
                     <span className={`admin-stock-badge ${product.stock <= 5 ? "is-low" : ""}`}><i />{product.stock <= 5 ? "Low stock" : "In stock"}</span>
                     <button className="admin-save-row" type="button" disabled={Boolean(busy)} onClick={() => saveProduct(product)}>

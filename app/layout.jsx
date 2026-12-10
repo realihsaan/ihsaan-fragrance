@@ -1,6 +1,15 @@
 import "./globals.css";
+import { EB_Garamond } from "next/font/google";
 import { StoreProvider } from "../components/store-context";
 import { SiteChrome } from "../components/site-chrome";
+
+const serif = EB_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-serif-display",
+  display: "swap",
+});
 
 export const metadata = {
   metadataBase: new URL("https://maisonihsaanali.com"),
@@ -9,10 +18,12 @@ export const metadata = {
     template: "%s | Maison Ihsaan Ali — Haute Parfumerie",
   },
   description:
-    "Experience Maison Ihsaan Ali, Pakistan's pinnacle haute parfumerie house. Hand-blended French concentrates, artisanal Extrait de Parfum & EDP. Shop the signature Velvet Smoke collection with complimentary nationwide delivery and Cash on Delivery (COD) across Karachi, Lahore, Islamabad, and all Pakistan.",
+    "Experience Maison Ihsaan Ali, Pakistan's pinnacle haute parfumerie house. Hand-blended French concentrates, artisanal Extrait de Parfum & EDP. Shop the signature Imperial Blanc, Velvet Smoke and Saffron Noir collections with complimentary nationwide delivery and Cash on Delivery (COD) across Karachi, Lahore, Islamabad, and all Pakistan.",
   keywords: [
     "Maison Ihsaan Ali",
     "Velvet Smoke perfume",
+    "Imperial Blanc perfume",
+    "Saffron Noir perfume",
     "best perfume in Pakistan",
     "luxury perfumes Pakistan",
     "extrait de parfum Pakistan",
@@ -38,16 +49,16 @@ export const metadata = {
     siteName: "Maison Ihsaan Ali",
     title: "Maison Ihsaan Ali — Best Luxury Perfumes & Extrait De Parfum in Pakistan",
     description:
-      "Haute Parfumerie crafted with pure French concentrates. Discover the Velvet Smoke collection with complimentary nationwide delivery & Cash on Delivery across Pakistan.",
+      "Haute Parfumerie crafted with pure French concentrates. Discover Imperial Blanc, Velvet Smoke and Saffron Noir with complimentary nationwide delivery & Cash on Delivery across Pakistan.",
     url: "https://maisonihsaanali.com",
     locale: "en_PK",
     type: "website",
     images: [
       {
-        url: "/assets/images/bottles-lineup.png",
+        url: "/assets/images/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Maison Ihsaan Ali Velvet Smoke Luxury Fragrance Collection",
+        alt: "Maison Ihsaan Ali Luxury Fragrance Collection — Imperial Blanc, Velvet Smoke, Saffron Noir",
       },
     ],
   },
@@ -55,8 +66,8 @@ export const metadata = {
     card: "summary_large_image",
     title: "Maison Ihsaan Ali — Best Luxury Perfumes in Pakistan",
     description:
-      "Discover handcrafted French fragrances and Velvet Smoke Extrait de Parfum. Free shipping nationwide & Cash on Delivery.",
-    images: ["/assets/images/bottles-lineup.png"],
+      "Discover handcrafted French fragrances including Imperial Blanc, Velvet Smoke and Saffron Noir. Free shipping nationwide & Cash on Delivery.",
+    images: ["/assets/images/og-image.jpg"],
   },
   robots: {
     index: true,
@@ -77,9 +88,9 @@ const organizationSchema = {
   name: "Maison Ihsaan Ali",
   url: "https://maisonihsaanali.com",
   logo: "https://maisonihsaanali.com/assets/images/logo-ring.png",
-  image: "https://maisonihsaanali.com/assets/images/bottles-lineup.png",
+  image: "https://maisonihsaanali.com/assets/images/og-image.jpg",
   description:
-    "Artisanal Haute Parfumerie house in Pakistan crafting high-concentration French perfumes including Velvet Smoke Extrait de Parfum.",
+    "Artisanal Haute Parfumerie house in Pakistan crafting high-concentration French perfumes including Imperial Blanc, Velvet Smoke and Saffron Noir.",
   priceRange: "PKR 2,900 - PKR 12,500",
   currenciesAccepted: "PKR",
   paymentAccepted: "Cash on Delivery, JazzCash, EasyPaisa, Direct Bank Transfer",
@@ -115,8 +126,15 @@ const websiteSchema = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={serif.variable} suppressHydrationWarning>
       <head>
+        <script
+          id="ia-theme-init"
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var t=localStorage.getItem('ia-theme');if(t!=='light'&&t!=='dark'){t='dark';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();",
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}

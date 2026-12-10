@@ -7,10 +7,25 @@ import { useEffect, useMemo, useState } from "react";
 import { money } from "./catalog";
 import { useStore } from "./store-context";
 
+function ThemeIcon() {
+  return (
+    <>
+      <svg className="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" />
+      </svg>
+      <svg className="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20.2 14.4A8.4 8.4 0 0 1 9.6 3.8 8.4 8.4 0 1 0 20.2 14.4Z" />
+      </svg>
+    </>
+  );
+}
+
 function Logo({ footer = false }) {
   return (
     <Link className="logo" href="/" aria-label="Maison Ihsaan Ali home">
       <Image
+        className="logo-mark logo-mark-cream"
         src="/assets/images/logo-ring.png"
         alt="Maison Ihsaan Ali — Crafted Emotions"
         width={footer ? 64 : 76}
@@ -18,6 +33,19 @@ function Logo({ footer = false }) {
         priority={!footer}
         unoptimized
       />
+      <Image
+        className="logo-mark logo-mark-ink"
+        src="/assets/images/logo-ring-ink.png"
+        alt=""
+        width={footer ? 64 : 76}
+        height={footer ? 64 : 76}
+        unoptimized
+        aria-hidden="true"
+      />
+      <span className="logo-text-wrap">
+        <span className="logo-main-title">Ihsaan Ali</span>
+        <span className="logo-sub-tag">Maison · Haute Parfumerie</span>
+      </span>
     </Link>
   );
 }
@@ -29,6 +57,31 @@ export function SiteChrome({ children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [newsletterMessage, setNewsletterMessage] = useState("");
+  const [theme, setTheme] = useState("dark");
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    setTheme(current);
+    const onStorage = (event) => {
+      if (event.key !== "ia-theme") return;
+      const next = event.newValue === "light" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      setTheme(next);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  function toggleTheme() {
+    if (typeof document === "undefined") return;
+    const next = theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("ia-theme", next);
+    } catch (error) {}
+    setTheme(next);
+  }
 
   // Sync mobile sidebar drawer DOM with React state
   useEffect(() => {
@@ -120,19 +173,37 @@ export function SiteChrome({ children }) {
                       <b>{product.name}</b>
                       <span>{money(product.price)}</span>
                     </Link>
-                  )) : <div className="res">No matches. Try “Velvet Smoke”.</div>}
+                  )) : <div className="res">No matches. Try “Imperial Blanc”.</div>}
                 </div>
               )}
             </div>
+            <button
+              type="button"
+              className="theme-toggle header-theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+              aria-pressed={theme === "light"}
+            >
+              <ThemeIcon />
+            </button>
             <Link className="hbtn cap luxury-wish-btn" href="/wishlist" aria-label={`Wishlist, ${wishlist.length} items`}>
-              <span className="wish-heart-icon">♡</span>
+              <svg className="wish-heart-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 20.3 4.9 13.2a4.7 4.7 0 0 1 0-6.6 4.6 4.6 0 0 1 6.5 0l.6.6.6-.6a4.6 4.6 0 0 1 6.5 0 4.7 4.7 0 0 1 0 6.6L12 20.3Z" />
+              </svg>
               {wishlist.length > 0 && <span className="wish-badge">{wishlist.length}</span>}
             </Link>
             <Link className="hbtn cap account-link" href="/account" aria-label="My account">
-              <span className="account-icon" aria-hidden="true">♙</span>
+              <svg className="account-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="8" r="3.6" />
+                <path d="M4.8 20.2c.9-3.6 3.7-5.6 7.2-5.6s6.3 2 7.2 5.6" />
+              </svg>
               <span className="account-label">{user?.user_metadata?.full_name?.split(" ")[0] || user?.email?.split("@")[0] || "Account"}</span>
             </Link>
             <button id="cartBtn" className="cartbtn cap luxury-cart-btn" type="button" onClick={() => setDrawerOpen(true)}>
+              <svg className="cart-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 8h12l-1 12H7L6 8Z" />
+                <path d="M9 10V6a3 3 0 0 1 6 0v4" />
+              </svg>
               <span className="cart-label">Cart</span>
               <span className="cart-gold-badge">{itemCount}</span>
             </button>
@@ -154,9 +225,9 @@ export function SiteChrome({ children }) {
                 setMenuOpen((open) => !open);
               }}
             >
-              <span aria-hidden="true" style={{ fontSize: menuOpen ? "22px" : "20px", display: "inline-block", lineHeight: 1, pointerEvents: "none" }}>
-                {menuOpen ? "✕" : "☰"}
-              </span>
+              <svg className="menu-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" style={{ pointerEvents: "none" }}>
+                {menuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+              </svg>
             </button>
           </div>
         </div>
@@ -170,9 +241,9 @@ export function SiteChrome({ children }) {
               Maison Ihsaan Ali is an artisanal haute parfumerie devoted to evocative olfactory craftsmanship. Each formula is hand-blended using premium floral and amber absolutes from Grasse, bottled in bespoke presentation coffrets for an unforgettable signature.
             </p>
             <div className="footer-cert-tags">
-              <span>✦ Pure Extrait Concentrates</span>
-              <span>🌿 Cruelty Free</span>
-              <span>🇵🇰 Artisanal Batching in Pakistan</span>
+              <span><i aria-hidden="true">✦</i> Pure Extrait Concentrates</span>
+              <span><i aria-hidden="true">✦</i> Cruelty Free</span>
+              <span><i aria-hidden="true">✦</i> Artisanal Batching in Pakistan</span>
             </div>
           </div>
 
@@ -208,11 +279,11 @@ export function SiteChrome({ children }) {
             <span id="nmsg" role="status">{newsletterMessage}</span>
 
             <div className="footer-payment-badges">
-              <span className="pay-tag">💵 Cash on Delivery</span>
-              <span className="pay-tag">📱 JazzCash</span>
-              <span className="pay-tag">📱 EasyPaisa</span>
-              <span className="pay-tag">🏦 Bank IBFT</span>
-              <span className="pay-tag">💳 Card</span>
+              <span className="pay-tag">Cash on Delivery</span>
+              <span className="pay-tag">JazzCash</span>
+              <span className="pay-tag">EasyPaisa</span>
+              <span className="pay-tag">Bank IBFT</span>
+              <span className="pay-tag">Card</span>
             </div>
           </div>
         </div>
@@ -275,7 +346,7 @@ export function SiteChrome({ children }) {
               <span className="empty-cart-icon">🧴</span>
               <p>Your fragrance bag is empty.</p>
               <Link className="btn cap" href="/shop" onClick={() => setDrawerOpen(false)}>
-                Explore Velvet Smoke →
+                Explore the Collection →
               </Link>
             </div>
           )}
@@ -318,11 +389,21 @@ export function SiteChrome({ children }) {
         <div className="mobile-nav-top">
           <div className="mobile-nav-brand">
             <Image
+              className="logo-mark logo-mark-cream"
               src="/assets/images/logo-ring.png"
               alt="Maison Ihsaan Ali"
               width={46}
               height={46}
               unoptimized
+            />
+            <Image
+              className="logo-mark logo-mark-ink"
+              src="/assets/images/logo-ring-ink.png"
+              alt=""
+              width={46}
+              height={46}
+              unoptimized
+              aria-hidden="true"
             />
             <div className="mobile-nav-brand-text">
               <span className="mobile-nav-brand-name">MAISON IHSAAN ALI</span>
@@ -352,7 +433,7 @@ export function SiteChrome({ children }) {
               <span className="mobile-nav-item-arrow">→</span>
             </Link>
             <Link href="/story" onClick={() => setMenuOpen(false)} className="mobile-nav-item">
-              <span className="mobile-nav-item-icon">📜</span>
+              <span className="mobile-nav-item-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3.5h8.5L19 7v13.5H7z"/><path d="M15 3.5V7h4M10 11h6M10 14.5h6"/></svg></span>
               <div className="mobile-nav-item-texts">
                 <span className="mobile-nav-item-label">Our Story</span>
                 <span className="mobile-nav-item-sub">Artisan Heritage</span>
@@ -360,7 +441,7 @@ export function SiteChrome({ children }) {
               <span className="mobile-nav-item-arrow">→</span>
             </Link>
             <Link href="/track" onClick={() => setMenuOpen(false)} className="mobile-nav-item">
-              <span className="mobile-nav-item-icon">🚚</span>
+              <span className="mobile-nav-item-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h10v9H3zM13 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg></span>
               <div className="mobile-nav-item-texts">
                 <span className="mobile-nav-item-label">Live Order Tracking</span>
                 <span className="mobile-nav-item-sub">Nationwide Courier</span>
@@ -368,7 +449,7 @@ export function SiteChrome({ children }) {
               <span className="mobile-nav-item-arrow">→</span>
             </Link>
             <Link href="/contact" onClick={() => setMenuOpen(false)} className="mobile-nav-item">
-              <span className="mobile-nav-item-icon">🏛️</span>
+              <span className="mobile-nav-item-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 9 12 4l8.5 5M5 9h14M6 9v7M10 9v7M14 9v7M18 9v7M3.5 19.5h17M5.5 16v3.5M18.5 16v3.5"/></svg></span>
               <div className="mobile-nav-item-texts">
                 <span className="mobile-nav-item-label">Client Concierge</span>
                 <span className="mobile-nav-item-sub">Atelier Advisory</span>
@@ -382,7 +463,7 @@ export function SiteChrome({ children }) {
           <div className="mobile-nav-eyebrow">CLIENT SERVICES</div>
           <div className="mobile-nav-action-cards">
             <Link href="/account" onClick={() => setMenuOpen(false)} className="mobile-nav-card">
-              <span className="card-symbol">♙</span>
+              <span className="card-symbol"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.9-3.6 3.6-5.5 7-5.5s6.1 1.9 7 5.5"/></svg></span>
               <span className="card-label">Account</span>
               <small className="card-badge">{user ? "Active" : "Sign In"}</small>
             </Link>
@@ -399,9 +480,25 @@ export function SiteChrome({ children }) {
                 setDrawerOpen(true);
               }}
             >
-              <span className="card-symbol">🛍️</span>
+              <span className="card-symbol"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg></span>
               <span className="card-label">Scent Bag</span>
               <small className="card-badge">{itemCount} {itemCount === 1 ? "bottle" : "bottles"}</small>
+            </button>
+          </div>
+
+          <div className="mobile-nav-theme-row">
+            <div>
+              <span className="mobile-nav-theme-label">Appearance</span>
+              <small className="mobile-nav-theme-value">{theme === "light" ? "Daylight atelier" : "Evening atelier"}</small>
+            </div>
+            <button
+              type="button"
+              className="theme-toggle mobile-theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+              aria-pressed={theme === "light"}
+            >
+              <ThemeIcon />
             </button>
           </div>
 
@@ -424,7 +521,7 @@ export function SiteChrome({ children }) {
         {/* Sidebar Footer */}
         <div className="mobile-nav-footer">
           <Link href="/contact" onClick={() => setMenuOpen(false)} className="mobile-nav-concierge-btn">
-            <span>💬 Speak with Fragrance Concierge</span>
+            <span>Speak with Fragrance Concierge</span>
           </Link>
           <div className="mobile-nav-copyright">
             © {new Date().getFullYear()} Maison Ihsaan Ali Haute Parfumerie

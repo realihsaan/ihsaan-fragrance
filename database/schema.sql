@@ -174,9 +174,9 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
 
 INSERT INTO store_products (id, type, name, short, price, size, tag, img, description, image_position)
 VALUES
-  ('edp', 'fragrance', 'Velvet Smoke Eau de Parfum', 'Eau de Parfum', 120, '50 ml', 'Warm. Spiced. Magnetic.', '/assets/images/product-eau-de-parfum.jpg', 'The classic Velvet Smoke. A warm, spiced heart over amber and sandalwood that settles close to the skin.', '50% 50%'),
-  ('edt', 'fragrance', 'Velvet Smoke Eau de Toilette', 'Eau de Toilette', 120, '50 ml', 'Luminous. Elegant. Refined.', '/assets/images/product-eau-de-toilette.jpg', 'A lighter, brighter reading of Velvet Smoke. Bergamot and jasmine lead, made for daytime.', '50% 50%'),
-  ('ext', 'fragrance', 'Velvet Smoke Extrait de Parfum', 'Extrait de Parfum', 140, '50 ml', 'Bold. Intense. Unforgettable.', '/assets/images/product-extrait-de-parfum.jpg', 'The deepest concentration. Amber, musk and sandalwood that stay with you well into the night.', '50% 50%')
+  ('edp', 'fragrance', 'Imperial Blanc Eau de Parfum', 'Eau de Parfum', 120, '50 ml', 'Bright. Airy. Effortless.', '/assets/uploads/product-edp-db4a5710-6b2a-4360-8980-2c15fa34909a.jpg', 'Imperial Blanc opens with a luminous white-floral accord over clean musk and soft woods — a composed signature for daylight hours.', '50% 50%'),
+  ('edt', 'fragrance', 'Velvet Smoke Eau de Toilette', 'Eau de Toilette', 120, '50 ml', 'Luminous. Elegant. Refined.', '/assets/uploads/product-edt-c6855cfe-8f47-4cf0-b193-be50950b2e47.png', 'Velvet Smoke is a warm, spiced heart over smoked birch and amber that settles close to the skin.', '50% 50%'),
+  ('ext', 'fragrance', 'Saffron Noir Extrait de Parfum', 'Extrait de Parfum', 140, '50 ml', 'Opulent. Smouldering. Unforgettable.', '/assets/uploads/product-ext-6f1ea859-a85f-4ea7-9a8e-2f03a7aa188c.png', 'Saffron Noir wraps rare saffron and dark resins around ambergris and oud — our deepest, most nocturnal extrait.', '50% 50%')
 ON DUPLICATE KEY UPDATE id = VALUES(id);
 
 INSERT INTO inventory (product_id, stock)
@@ -186,10 +186,10 @@ ON DUPLICATE KEY UPDATE product_id = VALUES(product_id);
 INSERT INTO storefront_content
   (content_key, image_url, video_url, alt_text, eyebrow_text, heading_text, body_text, button_text, button_href)
 VALUES
-  ('hero_image', '/assets/images/hero-photo-full.png', '/assets/videos/hero_bg.mp4', 'Velvet Smoke bottle and box', '', '', '', '', ''),
-  ('hero_copy', '', '', '', 'Fine fragrance for a more meaningful you', 'A signature begins with a scent.', 'Velvet Smoke – a refined balance of warmth, spice, and quiet strength. Designed for every body.', 'Discover Velvet Smoke', '/shop'),
-  ('collection_copy', '', '', '', 'The collection', 'Velvet Smoke in Every Shade.', 'A modern fragrance. Many expressions. Find yours.', 'Shop all', '/shop'),
-  ('lifestyle_image', '/assets/images/hero-photo-full.png', '/assets/videos/woman_used.mp4', 'Velvet Smoke fragrance in a lifestyle setting', '', '', '', '', ''),
+  ('hero_image', '/assets/images/hero-photo-full.png', '/assets/videos/hero_bg.mp4', 'Maison Ihsaan Ali signature fragrance collection', '', '', '', '', ''),
+  ('hero_copy', '', '', '', 'Fine fragrance for a more meaningful you', 'A signature begins with a scent.', 'Three signatures — Imperial Blanc, Velvet Smoke and Saffron Noir. Distinct expressions of one house standard.', 'Discover the Collection', '/shop'),
+  ('collection_copy', '', '', '', 'The collection', 'Three Signatures. One House.', 'Imperial Blanc, Velvet Smoke and Saffron Noir — find the expression that feels like yours.', 'Shop all', '/shop'),
+  ('lifestyle_image', '/assets/images/woman-used-poster.jpg', '/assets/videos/woman_used.mp4', 'Maison Ihsaan Ali fragrance in a lifestyle setting', '', '', '', '', ''),
   ('lifestyle_copy', '', '', '', 'A moment, made yours', 'Wear a scent that stays with you.', 'Find the fragrance that feels like your own, from the first spray to the last note.', 'Find your fragrance', '/shop'),
   ('hero_leaves', '/assets/images/hero-leaves.jpg', '', '', '', '', '', '', ''),
   ('note_top', '/assets/images/note-top-bergamot-pepper.jpg', '', '', '', '', '', '', ''),

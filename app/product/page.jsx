@@ -6,7 +6,7 @@ export async function generateMetadata({ searchParams }) {
   const { id } = await searchParams;
   const product = productById(id || "edp");
   if (!product) {
-    return { title: "Velvet Smoke Luxury Fragrance" };
+    return { title: "Maison Ihsaan Ali Luxury Fragrance" };
   }
   return {
     title: `${product.name} — Long Lasting Luxury Perfume in Pakistan`,

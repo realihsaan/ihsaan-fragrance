@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DEFAULT_CONTENT, NOTES, PRODUCTS, SHIPPING, STAGES, money, productById as catalogProductById } from "./catalog";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DEFAULT_CONTENT, PRODUCTS, SHIPPING, STAGES, money, productById as catalogProductById } from "./catalog";
 import { useStore } from "./store-context";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -33,7 +33,7 @@ function ProductCard({ product }) {
             <span className="badge sold-out">Sold out</span>
           ) : (
             <span className="luxury-concentration-badge">
-              {product.id === "ext" ? "Extrait · 30%" : product.id === "edt" ? "EDT · Luminous" : "EDP · Signature"}
+              {product.id === "ext" ? "Extrait · 35%" : product.id === "edt" ? "EDT · 14%" : "EDP · 20%"}
             </span>
           )}
         </div>
@@ -54,7 +54,7 @@ function ProductCard({ product }) {
         </div>
         <h3 className="cap luxury-card-title">
           <Link href={`/product?id=${product.id}`}>
-            Velvet Smoke <i>{product.short}</i>
+            {product.name}
           </Link>
         </h3>
         <p className="luxury-card-tag">{product.tag}</p>
@@ -95,6 +95,7 @@ const FORMULATION_SPECS = {
     concentration: "Extrait de Parfum · 35% Pure French Concentrate",
     badge: "Pure Extrait · 35%",
     notesHighlight: "Smoky Birch, Ambergris, Rare Oud Absolue",
+    notes: { top: "Saffron, Black Plum, Pink Pepper", heart: "Bulgarian Rose, Leather, Incense", base: "Oud, Ambergris, Vanilla Absolute" },
     sillage: "16+ Hours · Profound Sillage",
     mood: "Intense, Sultry & Nocturne",
   },
@@ -102,6 +103,7 @@ const FORMULATION_SPECS = {
     concentration: "Eau de Parfum · 20% Parfum Oil",
     badge: "Signature EDP · 20%",
     notesHighlight: "Calabrian Bergamot, Crushed Pepper, Cedarwood",
+    notes: { top: "Sicilian Bergamot, White Pear, Pink Pepper", heart: "Orange Blossom, Iris, Jasmine Sambac", base: "Clean Musk, Blond Woods, Ambrette" },
     sillage: "10–12 Hours · Balanced Aura",
     mood: "Versatile, Charismatic & Magnetic",
   },
@@ -109,6 +111,7 @@ const FORMULATION_SPECS = {
     concentration: "Eau de Toilette · 14% Luminous Blend",
     badge: "Luminous EDT · 14%",
     notesHighlight: "Sparkling Citrus, White Jasmine, Clean Sandalwood",
+    notes: { top: "Black Pepper, Bergamot, Cardamom", heart: "Jasmine, Smoked Birch, Incense", base: "Amber, Sandalwood, Noir Musk" },
     sillage: "6–8 Hours · Radiant Crisp Trail",
     mood: "Fresh, Luminous & Effortless Daily",
   },
@@ -173,22 +176,36 @@ const PRODUCT_THEMES = {
 
 function LetterByLetter({ text, keyPrefix = "lbl", baseDelay = 0.04, step = 0.022, className = "" }) {
   if (!text) return null;
-  const chars = Array.from(text);
+  let charIndex = 0;
+  const words = text.split(" ");
   return (
     <span className={`letter-by-letter-stream ${className}`} aria-label={text}>
-      {chars.map((ch, idx) => {
-        const isSpace = ch === " ";
+      {words.map((word, wordIdx) => {
+        const start = charIndex;
+        charIndex += Array.from(word).length + (wordIdx < words.length - 1 ? 1 : 0);
         return (
-          <span
-            key={`${keyPrefix}-${idx}`}
-            aria-hidden="true"
-            className={`letter-char ${isSpace ? "letter-space" : ""}`}
-            style={{
-              animationDelay: `${(baseDelay + idx * step).toFixed(3)}s`,
-            }}
-          >
-            {isSpace ? "\u00A0" : ch}
-          </span>
+          <Fragment key={`${keyPrefix}-w-${wordIdx}`}>
+            <span className="letter-word" aria-hidden="true">
+              {Array.from(word).map((ch, idx) => (
+                <span
+                  key={`${keyPrefix}-${wordIdx}-${idx}`}
+                  className="letter-char"
+                  style={{ animationDelay: `${(baseDelay + (start + idx) * step).toFixed(3)}s` }}
+                >
+                  {ch}
+                </span>
+              ))}
+            </span>
+            {wordIdx < words.length - 1 && (
+              <span
+                className="letter-char letter-space"
+                aria-hidden="true"
+                style={{ animationDelay: `${(baseDelay + (start + Array.from(word).length) * step).toFixed(3)}s` }}
+              >
+                {"\u00A0"}
+              </span>
+            )}
+          </Fragment>
         );
       })}
     </span>
@@ -920,41 +937,34 @@ function HomePage() {
             </Link>
           </div>
 
-          <div className="luxury-hero-perks">
-            <span>✦ French Grasse Concentrates</span>
-            <span className="perk-bullet">·</span>
-            <span>⏳ 14+ Hour Sillage</span>
-            <span className="perk-bullet">·</span>
-            <span>🚚 Free Nationwide Courier</span>
-          </div>
         </div>
       </section>
 
       {/* Haute Parfumerie Brand Trust Pillars */}
       <section className="luxury-pillars-strip wrap" aria-label="Artisanal Standards">
         <div className="luxury-pillar-card">
-          <span className="pillar-icon">✦</span>
+          <svg className="pillar-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
           <div className="pillar-text">
             <strong>French Grasse Concentrates</strong>
             <p>Macerated with pure floral, amber, and resin absolutes from France for unrivaled depth.</p>
           </div>
         </div>
         <div className="luxury-pillar-card">
-          <span className="pillar-icon">⏳</span>
+          <svg className="pillar-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/></svg>
           <div className="pillar-text">
             <strong>14+ Hour Beast Longevity</strong>
             <p>High Extrait oil concentration formulated to project with magnetic sillage through day and night.</p>
           </div>
         </div>
         <div className="luxury-pillar-card">
-          <span className="pillar-icon">📦</span>
+          <svg className="pillar-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h16v11H4zM4 8l2-3h12l2 3M12 8v11M9.5 5.5h5"/></svg>
           <div className="pillar-text">
             <strong>Bespoke Velvet Coffret</strong>
             <p>Delivered in our signature magnetic presentation coffret with certificate of authenticity.</p>
           </div>
         </div>
         <div className="luxury-pillar-card">
-          <span className="pillar-icon">🚚</span>
+          <svg className="pillar-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h10v9H3zM13 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
           <div className="pillar-text">
             <strong>Nationwide Express Courier</strong>
             <p>Insured courier delivery across Pakistan with verified Cash on Delivery & IBFT.</p>
@@ -982,9 +992,9 @@ function HomePage() {
               </div>
               <p className="tier-desc">A sparkling, invigorating aura that captures attention immediately.</p>
               <div className="tier-notes-pills">
-                <span className="note-pill">🌿 Calabrian Bergamot</span>
-                <span className="note-pill">✨ Pink Peppercorn</span>
-                <span className="note-pill">🍃 Elemi Resin</span>
+                <span className="note-pill">Black Pepper</span>
+                <span className="note-pill">Calabrian Bergamot</span>
+                <span className="note-pill">Cardamom</span>
               </div>
             </div>
 
@@ -995,9 +1005,9 @@ function HomePage() {
               </div>
               <p className="tier-desc">The opulent, seductive floral-woody core that defines your signature trail.</p>
               <div className="tier-notes-pills">
-                <span className="note-pill">🌸 Moroccan Jasmine</span>
-                <span className="note-pill">🪵 Smoked Birch Wood</span>
-                <span className="note-pill">🌫️ Sacred Incense</span>
+                <span className="note-pill">Moroccan Jasmine</span>
+                <span className="note-pill">Smoked Birch Wood</span>
+                <span className="note-pill">Sacred Incense</span>
               </div>
             </div>
 
@@ -1008,9 +1018,9 @@ function HomePage() {
               </div>
               <p className="tier-desc">The intoxicating, warm foundation that clings intimately to skin and fabric.</p>
               <div className="tier-notes-pills">
-                <span className="note-pill">👑 Ambergris Gold</span>
-                <span className="note-pill">🪵 Creamy Sandalwood</span>
-                <span className="note-pill">🖤 Noir Musk</span>
+                <span className="note-pill">Ambergris Gold</span>
+                <span className="note-pill">Creamy Sandalwood</span>
+                <span className="note-pill">Noir Musk</span>
               </div>
             </div>
           </div>
@@ -1072,7 +1082,7 @@ function HomePage() {
                 <blockquote>&ldquo;{review.text}&rdquo;</blockquote>
                 <div className="praise-author">
                   <strong>{review.name}</strong>
-                  <small>{review.verifiedPurchase ? "✓ Verified Buyer" : "Fragrance Patron"} · {review.productName || "Velvet Smoke"}</small>
+                  <small>{review.verifiedPurchase ? "✓ Verified Buyer" : "Fragrance Patron"} · {review.productName || "Maison Ihsaan Ali"}</small>
                 </div>
               </article>
             ))}
@@ -1080,7 +1090,7 @@ function HomePage() {
         ) : (
           <div style={{ textAlign: "center", padding: "40px 24px", background: "rgba(24, 17, 11, 0.7)", border: "1px solid rgba(99, 134, 195, 0.22)", borderRadius: 10, maxWidth: 640, margin: "30px auto 0" }}>
             <p style={{ color: "#F4EFE7", fontSize: 17, lineHeight: 1.6, margin: "0 0 18px" }}>
-              Every bottle carries a story. After experiencing Velvet Smoke, share your reflections directly on the fragrance page.
+              Every bottle carries a story. After experiencing your fragrance, share your reflections directly on the fragrance page.
             </p>
             <Link href="/shop" className="btn cap">Explore The Collection</Link>
           </div>
@@ -1116,8 +1126,8 @@ function ShopPage() {
   return (
     <main className={`${pageClass} wrap page`}>
       <span className="cap dk">The collection</span>
-      <h1 className="ph">Shop Velvet Smoke</h1>
-      <p className="lead">{query ? `Results for “${query}”` : "Explore the available expressions of Velvet Smoke."}</p>
+      <h1 className="ph">The Collection</h1>
+      <p className="lead">{query ? `Results for “${query}”` : "Explore Imperial Blanc, Velvet Smoke and Saffron Noir."}</p>
       <div className="filters">
         {[["all", "All"], ["fragrance", "Fragrances"], ["set", "Sets"]].map(([value, label]) => (
           <button key={value} className="chip cap" type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
@@ -1267,9 +1277,9 @@ function ProductPage() {
         <div className="luxury-pd-info">
           <div className="luxury-pd-badges">
             <span className="luxury-concentration-pill">
-              {product.id === "ext" ? "EXTRAIT DE PARFUM · 30% OIL RATIO" :
-               product.id === "edt" ? "EAU DE TOILETTE · LUMINOUS CITRUS" :
-               "EAU DE PARFUM · SIGNATURE WARM AMBER"}
+              {product.id === "ext" ? "EXTRAIT DE PARFUM · 35% OIL RATIO" :
+               product.id === "edt" ? "EAU DE TOILETTE · SMOKED SPICE" :
+               "EAU DE PARFUM · LUMINOUS WHITE FLORAL"}
             </span>
             <span className="luxury-size-pill">{product.size}</span>
           </div>
@@ -1320,15 +1330,15 @@ function ProductPage() {
             <div className="luxury-pd-notes-grid">
               <div className="note-card">
                 <span className="note-tier-label">TOP NOTES</span>
-                <p>{NOTES.top}</p>
+                <p>{(FORMULATION_SPECS[product?.id] || FORMULATION_SPECS.edp).notes.top}</p>
               </div>
               <div className="note-card">
                 <span className="note-tier-label">HEART NOTES</span>
-                <p>{NOTES.heart}</p>
+                <p>{(FORMULATION_SPECS[product?.id] || FORMULATION_SPECS.edp).notes.heart}</p>
               </div>
               <div className="note-card">
                 <span className="note-tier-label">BASE NOTES</span>
-                <p>{NOTES.base}</p>
+                <p>{(FORMULATION_SPECS[product?.id] || FORMULATION_SPECS.edp).notes.base}</p>
               </div>
             </div>
           </div>
@@ -1354,21 +1364,21 @@ function ProductPage() {
           {/* Guarantees Strip */}
           <div className="luxury-pd-perks">
             <div className="pd-perk-item">
-              <span>🚚</span>
+              <svg className="pd-perk-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h10v9H3zM13 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
               <div>
                 <strong>Free Express Courier</strong>
                 <small>Delivery in 2–4 business days across Pakistan</small>
               </div>
             </div>
             <div className="pd-perk-item">
-              <span>📦</span>
+              <svg className="pd-perk-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h16v11H4zM4 8l2-3h12l2 3M12 8v11M9.5 5.5h5"/></svg>
               <div>
                 <strong>Bespoke Coffret Box</strong>
                 <small>Sealed presentation packaging with certificate</small>
               </div>
             </div>
             <div className="pd-perk-item">
-              <span>💵</span>
+              <svg className="pd-perk-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="6" width="18" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>
               <div>
                 <strong>Cash on Delivery & IBFT</strong>
                 <small>Pay safely at your doorstep or via JazzCash/Bank</small>
@@ -2159,7 +2169,7 @@ function TrackPage() {
 
                   <div className="track-card-btn-middle">
                     <span className="track-card-item-name">
-                      {firstItem?.product_name || "Velvet Smoke"}
+                      {firstItem?.product_name || "Maison Ihsaan Ali"}
                       {itemCount > 1 && ` (+${itemCount - 1} more)`}
                     </span>
                     <b className="track-card-price">{money((ord.total || 0) / 100)}</b>
@@ -2308,7 +2318,7 @@ function TrackPage() {
                     <div className="track-item-card" key={item.product_id}>
                       <img src={imageSrc} alt="" className="track-item-thumb" />
                       <div className="track-item-info">
-                        <b>{item.product_name || product?.name || "Velvet Smoke"}</b>
+                        <b>{item.product_name || product?.name || "Maison Ihsaan Ali"}</b>
                         <small>{product?.size || "50 ml"} · Qty: {item.quantity}</small>
                         <span>{money((item.total_cents || item.unit_price_cents * item.quantity) / 100)}</span>
                       </div>
@@ -2452,8 +2462,8 @@ function StoryPage() {
       <section className="story-intro">
         <span className="cap dk">The Ihsaan point of view</span>
         <h1 className="ph">A fragrance should feel like yours.</h1>
-        <p className="lead">We created Velvet Smoke as a signature with room for individuality: one scent, expressed in three concentrations. The right choice is the one that feels at home on you.</p>
-        <Link className="btn cap" href="/shop">Discover Velvet Smoke <span>→</span></Link>
+        <p className="lead">We compose each signature with room for individuality: three distinct fragrances, built to the same uncompromising standard. The right choice is the one that feels at home on you.</p>
+        <Link className="btn cap" href="/shop">Discover the Collection <span>→</span></Link>
       </section>
 
       <section className="client-experience" id="client-experience">
