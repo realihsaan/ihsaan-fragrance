@@ -131,10 +131,17 @@ function AdminOrderCard({
   const isPaid = order.payment_status === "paid";
   const isUnderReview = order.payment_status === "submitted";
   const isPendingPayment = !isPaid && !isUnderReview;
+  const remittanceAmountValid = Number.isFinite(Number(remitAmount)) && Number(remitAmount) > 0;
+  const remittanceRefValid = remitRef.trim().length > 0;
 
   function handleProofFileChange(e) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      e.target.value = "";
+      window.alert("Payment slip must be smaller than 8 MB.");
+      return;
+    }
     const reader = new FileReader();
     reader.onload = (event) => setRemitProof(event.target.result);
     reader.readAsDataURL(file);
@@ -157,7 +164,7 @@ function AdminOrderCard({
           <div className="admin-proof-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="admin-proof-modal-header">
               <h4>Payment Slip Proof — Order #{order.public_id}</h4>
-              <button type="button" className="admin-proof-modal-close" onClick={() => setShowProofModal(false)}>✕</button>
+              <button type="button" className="admin-proof-modal-close" aria-label="Close payment slip preview" onClick={() => setShowProofModal(false)}>✕</button>
             </div>
             <div className="admin-proof-modal-body">
               <img src={order.remittance_proof || remitProof} alt="Payment slip" />
@@ -588,12 +595,13 @@ function AdminOrderCard({
                   <button
                     type="button"
                     className="admin-primary-button"
-                    disabled={Boolean(busy)}
+                    disabled={Boolean(busy) || !remittanceRefValid || !remittanceAmountValid}
+                    title={!remittanceRefValid ? "Enter a transaction or remittance reference first" : "Verify payment and confirm it as paid"}
                     onClick={() => {
                       onSubmitRemittance(order, {
                         courierName: remitCourier,
                         courierCn: remitCn,
-                        remittanceRef: remitRef || "Cash received",
+                        remittanceRef: remitRef,
                         remittanceAmountCents: Math.round(Number(remitAmount) * 100),
                         remittanceProof: remitProof,
                         markAsPaid: true,
