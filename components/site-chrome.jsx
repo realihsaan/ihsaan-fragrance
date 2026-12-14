@@ -238,8 +238,57 @@ export function SiteChrome({ children }) {
           <div className="footer-brand-column">
             <Logo footer />
             <p className="footer-brand-desc">
-              Luxury fragrances, crafted in Pakistan.
+              Haute parfumerie hand-blended in Lahore with pure French concentrates.
             </p>
+            <div className="footer-socials" aria-label="Follow Maison Ihsaan Ali">
+              <a
+                href="https://www.instagram.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                title="Instagram"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+                </svg>
+              </a>
+              <a
+                href="https://www.facebook.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                title="Facebook"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                  <path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5H17V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8.2v3h2.6V21h2.7z" />
+                </svg>
+              </a>
+              <a
+                href="https://www.tiktok.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok"
+                title="TikTok"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                  <path d="M16.2 3c.3 2.1 1.5 3.7 3.6 4v3c-1.3 0-2.5-.4-3.6-1.1v6.2c0 3.4-2.6 6-5.9 6s-5.9-2.6-5.9-6 2.6-6 5.9-6c.3 0 .6 0 .9.1v3.1c-.3-.1-.6-.2-.9-.2-1.6 0-2.8 1.3-2.8 2.9s1.3 2.9 2.8 2.9 2.9-1.3 2.9-2.9V3h3z" />
+                </svg>
+              </a>
+              <a
+                href="https://wa.me/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                title="WhatsApp"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <path d="M20 11.7a8 8 0 0 1-11.7 7.1L4 20l1.2-4.2A8 8 0 1 1 20 11.7z" />
+                  <path d="M9.2 8.7c.2-.4.5-.4.8-.4h.6c.2 0 .5 0 .7.5l.7 1.7c.1.3 0 .5-.1.7l-.5.6c-.1.2-.2.4 0 .7.5.9 1.2 1.6 2.1 2.1.3.2.5.1.7-.1l.6-.7c.2-.2.4-.2.7-.1l1.6.8c.4.2.5.4.5.7v.5c0 .4-.1.9-.6 1.2-.5.3-1.3.4-2.2.2-1.9-.4-3.6-1.4-4.9-2.7-1.3-1.3-2.2-3-2.5-4.6-.2-.8.1-1.5.5-2z" />
+                </svg>
+              </a>
+            </div>
           </div>
 
           <div className="footer-links-column">
@@ -264,8 +313,8 @@ export function SiteChrome({ children }) {
           </div>
 
           <div className="footer-newsletter-column">
-            <span className="footer-col-title cap">Email Updates</span>
-            <p className="footer-news-desc">Get updates on new fragrances and offers.</p>
+            <span className="footer-col-title cap">Atelier Circle</span>
+            <p className="footer-news-desc">Join for new fragrances and private offers.</p>
             <form className="news luxury-news" onSubmit={subscribe}>
               <input name="email" type="email" placeholder="Your email address" aria-label="Email address" required />
               <button aria-label="Subscribe" title="Join Atelier Circle">→</button>
@@ -278,6 +327,7 @@ export function SiteChrome({ children }) {
 
         <div className="footer-bottom-strip wrap">
           <p>© {new Date().getFullYear()} Maison Ihsaan Ali.</p>
+          <p className="footer-bottom-tag">Haute Parfumerie · Lahore, Pakistan</p>
         </div>
       </footer>
 

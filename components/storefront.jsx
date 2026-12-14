@@ -8,81 +8,52 @@ import { useStore } from "./store-context";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const pageClass = "inner";
-const HERO_NOTE_STAGES = [
-  {
-    period: "Opening · First 30 minutes",
-    heading: "Top Notes",
-    description: "Fresh spice makes a bright first impression.",
-    notes: ["Black Pepper", "Calabrian Bergamot", "Cardamom"],
-  },
-  {
-    period: "Heart · 1–4 hours",
-    heading: "Heart Notes",
-    description: "Jasmine, smoked birch and incense bring a warm floral heart.",
-    notes: ["Moroccan Jasmine", "Smoked Birch Wood", "Sacred Incense"],
-  },
-  {
-    period: "Drydown · 5–14+ hours",
-    heading: "Base Notes",
-    description: "Amber, sandalwood and musk leave a warm, lasting trail.",
-    notes: ["Ambergris Gold", "Creamy Sandalwood", "Noir Musk"],
-  },
-];
+const HERO_TYPE_LINES = ["Imperial Blanc", "Velvet Smoke", "Saffron Noir"];
 
-function AnimatedHeroTitle({ text }) {
-  let letterIndex = 0;
-  const words = text.split(" ").map((word) => ({
-    word,
-    letters: Array.from(word).map((letter) => ({
-      letter,
-      index: letterIndex++,
-    })),
-  }));
+function HeroTypewriter({ lines = HERO_TYPE_LINES }) {
+  const [lineIndex, setLineIndex] = useState(0);
+  const [text, setText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const full = lines[lineIndex % lines.length];
+    let timeout;
+    if (!deleting && text.length < full.length) {
+      timeout = setTimeout(() => setText(full.slice(0, text.length + 1)), 85);
+    } else if (!deleting && text.length === full.length) {
+      timeout = setTimeout(() => setDeleting(true), 1700);
+    } else if (deleting && text.length > 0) {
+      timeout = setTimeout(() => setText(full.slice(0, text.length - 1)), 40);
+    } else {
+      timeout = setTimeout(() => {
+        setDeleting(false);
+        setLineIndex((index) => (index + 1) % lines.length);
+      }, 240);
+    }
+    return () => clearTimeout(timeout);
+  }, [text, deleting, lineIndex, lines]);
 
   return (
-    <h1 className="hero-olfactory-title">
-      <span className="hero-olfactory-title-sr">{text}</span>
-      <span className="hero-olfactory-title-visual" aria-hidden="true">
-        {words.map(({ word, letters }, wordIndex) => (
-          <span className="hero-olfactory-word" key={`${word}-${wordIndex}`}>
-            {letters.map(({ letter, index }) => (
-              <span
-                className="hero-olfactory-letter"
-                key={`${wordIndex}-${index}`}
-                style={{ animationDelay: `${index * 24}ms` }}
-              >
-                {letter}
-              </span>
-            ))}
-          </span>
-        ))}
+    <div className="hero-typewriter" aria-hidden="true">
+      <span className="hero-typewriter-label">The Signatures</span>
+      <span className="hero-typewriter-line">
+        {text}
+        <span className="hero-typewriter-caret" />
       </span>
-    </h1>
+    </div>
   );
 }
 
-function AnimatedHeroText({ text, className, startDelay = 0 }) {
-  return (
-    <span className={className}>
-      <span className="hero-olfactory-title-sr">{text}</span>
-      <span className="hero-olfactory-text-visual" aria-hidden="true">
-        {Array.from(text).map((letter, index) => (
-          <span
-            className="hero-olfactory-letter"
-            key={`${index}-${letter}`}
-            style={{ animationDelay: `${startDelay + index * 16}ms` }}
-          >
-            {letter === " " ? "\u00a0" : letter}
-          </span>
-        ))}
-      </span>
-    </span>
-  );
-}
+const SCENT_META = {
+  edp: { index: "No. 01", family: "White Floral · Clean Musk" },
+  edt: { index: "No. 02", family: "Smoked Birch · Amber" },
+  ext: { index: "No. 03", family: "Saffron · Oud · Ambergris" },
+};
 
 function ProductCard({ product, showRating = true, onOpenProduct }) {
   const { add, wishlist, toggleWish } = useStore();
   const isWish = wishlist.includes(product.id);
+  const scent = SCENT_META[product.id] || {};
   const openProduct = () => onOpenProduct?.(product);
   const handleProductLinkClick = (event) => {
     if (!onOpenProduct) return;
@@ -94,6 +65,7 @@ function ProductCard({ product, showRating = true, onOpenProduct }) {
   return (
     <article
       className={`card luxury-card ${onOpenProduct ? "has-product-modal" : ""}`}
+      data-scent={product.id}
       onClick={onOpenProduct ? openProduct : undefined}
     >
       <div className="im luxury-card-media">
@@ -140,6 +112,12 @@ function ProductCard({ product, showRating = true, onOpenProduct }) {
           <span className="luxury-brand-eyebrow">Maison Ihsaan Ali</span>
           <span className="luxury-size-tag">{product.size}</span>
         </div>
+        {scent.family && (
+          <div className="luxury-card-identity">
+            <span className="luxury-card-index">{scent.index}</span>
+            <span className="luxury-card-family">{scent.family}</span>
+          </div>
+        )}
         <h3 className="cap luxury-card-title">
           <Link href={`/product?id=${product.id}`} onClick={handleProductLinkClick}>
             {product.name}
@@ -379,28 +357,12 @@ function HomePage() {
   const lifestyleCopy = { ...DEFAULT_CONTENT.lifestyle_copy, ...content.lifestyle_copy };
   const heroMedia = { ...DEFAULT_CONTENT.hero_image, ...content.hero_image };
   const lifestyleMedia = { ...DEFAULT_CONTENT.lifestyle_image, ...content.lifestyle_image };
-  const [activeHeroStageIndex, setActiveHeroStageIndex] = useState(0);
-  const [isHeroStageVisible, setIsHeroStageVisible] = useState(true);
-  const activeHeroStage = HERO_NOTE_STAGES[activeHeroStageIndex];
-
-  useEffect(() => {
-    const intervalId = setInterval(() => setIsHeroStageVisible(false), 5200);
-    return () => clearInterval(intervalId);
-  }, []);
-
-  useEffect(() => {
-    if (isHeroStageVisible) return undefined;
-    const timeoutId = setTimeout(() => {
-      setActiveHeroStageIndex((current) => (current + 1) % HERO_NOTE_STAGES.length);
-      setIsHeroStageVisible(true);
-    }, 430);
-    return () => clearTimeout(timeoutId);
-  }, [isHeroStageVisible]);
+  const heroCopy = { ...DEFAULT_CONTENT.hero_copy, ...content.hero_copy };
 
   return (
     <main className="luxury-home-main">
       {/* Cinematic Hero */}
-      <section className="hero luxury-hero hero-olfactory-showcase">
+      <section className="hero luxury-hero hero-editorial">
         <Image
           className="heroimg"
           src={heroMedia.image}
@@ -422,36 +384,28 @@ function HomePage() {
           </>
         )}
 
-        <div className="copy luxury-hero-copy hero-olfactory-copy">
-          <header className={`hero-olfactory-heading ${isHeroStageVisible ? "" : "is-exiting"}`}>
-            <div className="luxury-hero-badge">
-              <span className="badge-flair">✦</span>
-              <span className="cap gold">NOTES</span>
+        <div className="hero-editorial-inner">
+          <div className="hero-editorial-copy">
+            <span className="hero-editorial-eyebrow">
+              <span className="hero-editorial-rule" aria-hidden="true" />
+              {heroCopy.eyebrow}
+            </span>
+            <h1 className="hero-editorial-title">{heroCopy.heading}</h1>
+            <p className="hero-editorial-body">{heroCopy.body}</p>
+            <div className="hero-editorial-actions">
+              <Link className="btn luxury-primary-btn hero-editorial-primary" href={heroCopy.button_href || "/shop"}>
+                <span>{heroCopy.button_text || "Discover the Collection"}</span>
+                <span className="hero-editorial-arrow" aria-hidden="true">→</span>
+              </Link>
+              <Link className="hero-editorial-link" href="/story">
+                <span>Explore the House</span>
+                <span aria-hidden="true">→</span>
+              </Link>
             </div>
-            <AnimatedHeroTitle key={activeHeroStage.heading} text={activeHeroStage.heading} />
-            <p className="hero-olfactory-intro">Maison Ihsaan Ali</p>
-          </header>
-          <div className="hero-olfactory-grid" role="group" aria-label="Velvet Smoke scent progression">
-            <article
-              className={`hero-olfactory-card ${isHeroStageVisible ? "is-entering" : "is-exiting"}`}
-              key={activeHeroStage.heading}
-            >
-              <span className="hero-olfactory-period">
-                <AnimatedHeroText text={activeHeroStage.period} startDelay={360} />
-              </span>
-              <p>
-                <AnimatedHeroText text={activeHeroStage.description} className="hero-olfactory-description" startDelay={520} />
-              </p>
-              <ul className="hero-olfactory-notes">
-                {activeHeroStage.notes.map((note, index) => (
-                  <li key={note}>
-                    <AnimatedHeroText text={note} startDelay={720 + index * 160} />
-                  </li>
-                ))}
-              </ul>
-            </article>
           </div>
         </div>
+
+        <HeroTypewriter />
       </section>
 
       <CollectionProductGrid products={fragranceProducts} collectionCopy={collectionCopy} />

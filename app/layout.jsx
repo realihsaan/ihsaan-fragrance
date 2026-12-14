@@ -1,5 +1,5 @@
 import "./globals.css";
-import { EB_Garamond } from "next/font/google";
+import { EB_Garamond, Bodoni_Moda } from "next/font/google";
 import { StoreProvider } from "../components/store-context";
 import { SiteChrome } from "../components/site-chrome";
 
@@ -8,6 +8,14 @@ const serif = EB_Garamond({
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-serif-display",
+  display: "swap",
+});
+
+const display = Bodoni_Moda({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -126,7 +134,7 @@ const websiteSchema = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={serif.variable} suppressHydrationWarning>
+    <html lang="en" className={`${serif.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         <script
           id="ia-theme-init"
