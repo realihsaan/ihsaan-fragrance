@@ -141,16 +141,16 @@ export function SiteChrome({ children }) {
         <div className="bar">
           <Logo />
           <nav id="desktopNav" className="top-desktop-nav cap" aria-label="Desktop Navigation">
-            <Link href="/shop">The Collection</Link>
+            <Link href="/shop">Perfumes</Link>
             <Link href="/story">Our Story</Link>
-            <Link href="/track">Live Tracking</Link>
-            <Link href="/contact">Concierge</Link>
+            <Link href="/track">Track Order</Link>
+            <Link href="/contact">Contact Us</Link>
           </nav>
           <div className="tools">
             <div className="sbox">
               <input
                 type="search"
-                placeholder="Search scent..."
+                placeholder="Search perfumes..."
                 aria-label="Search products"
                 autoComplete="off"
                 value={query}
@@ -238,65 +238,46 @@ export function SiteChrome({ children }) {
           <div className="footer-brand-column">
             <Logo footer />
             <p className="footer-brand-desc">
-              Maison Ihsaan Ali is an artisanal haute parfumerie devoted to evocative olfactory craftsmanship. Each formula is hand-blended using premium floral and amber absolutes from Grasse, bottled in bespoke presentation coffrets for an unforgettable signature.
+              Luxury fragrances, crafted in Pakistan.
             </p>
-            <div className="footer-cert-tags">
-              <span><i aria-hidden="true">✦</i> Pure Extrait Concentrates</span>
-              <span><i aria-hidden="true">✦</i> Cruelty Free</span>
-              <span><i aria-hidden="true">✦</i> Artisanal Batching in Pakistan</span>
-            </div>
           </div>
 
           <div className="footer-links-column">
-            <span className="footer-col-title cap">The House</span>
-            <nav className="footer-nav-list cap">
-              <Link href="/shop">The Collection</Link>
-              <Link href="/story">The Artisan Story</Link>
-              <Link href="/track">Live Order Tracking</Link>
-              <Link href="/contact">Client Concierge</Link>
-              <Link href="/account">Client Account</Link>
+            <span className="footer-col-title cap">Explore</span>
+            <nav className="footer-nav-list">
+              <Link href="/shop">Perfumes</Link>
+              <Link href="/story">Our Story</Link>
+              <Link href="/track">Track Order</Link>
+              <Link href="/contact">Contact Us</Link>
+              <Link href="/account">My Account</Link>
             </nav>
           </div>
 
           <div className="footer-links-column">
-            <span className="footer-col-title cap">Client Policies</span>
-            <nav className="footer-nav-list cap">
-              <Link href="/policies#shipping">Courier Shipping</Link>
-              <Link href="/policies#returns">7-Day Return Policy</Link>
-              <Link href="/policies#privacy">Client Privacy</Link>
-              <Link href="/policies#terms">Terms of Service</Link>
-              <Link href="/courier">Courier Remittance Portal</Link>
+            <span className="footer-col-title cap">Help</span>
+            <nav className="footer-nav-list">
+              <Link href="/policies#shipping">Delivery</Link>
+              <Link href="/policies#returns">Returns</Link>
+              <Link href="/policies#privacy">Privacy</Link>
+              <Link href="/policies#terms">Terms</Link>
             </nav>
           </div>
 
           <div className="footer-newsletter-column">
-            <span className="footer-col-title cap">Private Atelier Circle</span>
-            <p className="footer-news-desc">Subscribe to receive private invitations to limited-edition seasonal macerations and rare reserve bottles.</p>
+            <span className="footer-col-title cap">Email Updates</span>
+            <p className="footer-news-desc">Get updates on new fragrances and offers.</p>
             <form className="news luxury-news" onSubmit={subscribe}>
               <input name="email" type="email" placeholder="Your email address" aria-label="Email address" required />
               <button aria-label="Subscribe" title="Join Atelier Circle">→</button>
             </form>
             <span id="nmsg" role="status">{newsletterMessage}</span>
 
-            <div className="footer-payment-badges">
-              <span className="pay-tag">Cash on Delivery</span>
-              <span className="pay-tag">JazzCash</span>
-              <span className="pay-tag">EasyPaisa</span>
-              <span className="pay-tag">Bank IBFT</span>
-              <span className="pay-tag">Card</span>
-            </div>
+            <p className="footer-payment-note">Pay by card, cash on delivery, JazzCash, EasyPaisa or bank transfer.</p>
           </div>
         </div>
 
         <div className="footer-bottom-strip wrap">
-          <p>© {new Date().getFullYear()} Maison Ihsaan Ali Haute Parfumerie. All rights reserved.</p>
-          <div className="footer-bottom-links">
-            <Link href="/policies#privacy">Privacy</Link>
-            <span>·</span>
-            <Link href="/policies#terms">Terms</Link>
-            <span>·</span>
-            <Link href="/policies#shipping">Delivery</Link>
-          </div>
+          <p>© {new Date().getFullYear()} Maison Ihsaan Ali.</p>
         </div>
       </footer>
 
@@ -422,13 +403,13 @@ export function SiteChrome({ children }) {
 
         {/* Scrollable Navigation Body */}
         <div className="mobile-nav-body">
-          <div className="mobile-nav-eyebrow">PARFUM ATELIER</div>
+          <div className="mobile-nav-eyebrow">MENU</div>
           <nav className="mobile-nav-list cap">
             <Link href="/shop" onClick={() => setMenuOpen(false)} className="mobile-nav-item">
               <span className="mobile-nav-item-icon">✦</span>
               <div className="mobile-nav-item-texts">
-                <span className="mobile-nav-item-label">The Collection</span>
-                <span className="mobile-nav-item-sub">All 3 Expressions</span>
+                <span className="mobile-nav-item-label">Perfumes</span>
+                <span className="mobile-nav-item-sub">Browse all perfumes</span>
               </div>
               <span className="mobile-nav-item-arrow">→</span>
             </Link>
@@ -436,23 +417,23 @@ export function SiteChrome({ children }) {
               <span className="mobile-nav-item-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3.5h8.5L19 7v13.5H7z"/><path d="M15 3.5V7h4M10 11h6M10 14.5h6"/></svg></span>
               <div className="mobile-nav-item-texts">
                 <span className="mobile-nav-item-label">Our Story</span>
-                <span className="mobile-nav-item-sub">Artisan Heritage</span>
+                <span className="mobile-nav-item-sub">Learn about us</span>
               </div>
               <span className="mobile-nav-item-arrow">→</span>
             </Link>
             <Link href="/track" onClick={() => setMenuOpen(false)} className="mobile-nav-item">
               <span className="mobile-nav-item-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h10v9H3zM13 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg></span>
               <div className="mobile-nav-item-texts">
-                <span className="mobile-nav-item-label">Live Order Tracking</span>
-                <span className="mobile-nav-item-sub">Nationwide Courier</span>
+                <span className="mobile-nav-item-label">Track Order</span>
+                <span className="mobile-nav-item-sub">Check your delivery</span>
               </div>
               <span className="mobile-nav-item-arrow">→</span>
             </Link>
             <Link href="/contact" onClick={() => setMenuOpen(false)} className="mobile-nav-item">
               <span className="mobile-nav-item-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 9 12 4l8.5 5M5 9h14M6 9v7M10 9v7M14 9v7M18 9v7M3.5 19.5h17M5.5 16v3.5M18.5 16v3.5"/></svg></span>
               <div className="mobile-nav-item-texts">
-                <span className="mobile-nav-item-label">Client Concierge</span>
-                <span className="mobile-nav-item-sub">Atelier Advisory</span>
+                <span className="mobile-nav-item-label">Contact Us</span>
+                <span className="mobile-nav-item-sub">Get help</span>
               </div>
               <span className="mobile-nav-item-arrow">→</span>
             </Link>
@@ -460,11 +441,11 @@ export function SiteChrome({ children }) {
 
           <div className="mobile-nav-separator" />
 
-          <div className="mobile-nav-eyebrow">CLIENT SERVICES</div>
+          <div className="mobile-nav-eyebrow">ACCOUNT &amp; SHOPPING</div>
           <div className="mobile-nav-action-cards">
             <Link href="/account" onClick={() => setMenuOpen(false)} className="mobile-nav-card">
               <span className="card-symbol"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.9-3.6 3.6-5.5 7-5.5s6.1 1.9 7 5.5"/></svg></span>
-              <span className="card-label">Account</span>
+              <span className="card-label">My Account</span>
               <small className="card-badge">{user ? "Active" : "Sign In"}</small>
             </Link>
             <Link href="/wishlist" onClick={() => setMenuOpen(false)} className="mobile-nav-card">
@@ -481,15 +462,15 @@ export function SiteChrome({ children }) {
               }}
             >
               <span className="card-symbol"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg></span>
-              <span className="card-label">Scent Bag</span>
+              <span className="card-label">Cart</span>
               <small className="card-badge">{itemCount} {itemCount === 1 ? "bottle" : "bottles"}</small>
             </button>
           </div>
 
           <div className="mobile-nav-theme-row">
             <div>
-              <span className="mobile-nav-theme-label">Appearance</span>
-              <small className="mobile-nav-theme-value">{theme === "light" ? "Daylight atelier" : "Evening atelier"}</small>
+              <span className="mobile-nav-theme-label">Theme</span>
+              <small className="mobile-nav-theme-value">{theme === "light" ? "Light mode" : "Dark mode"}</small>
             </div>
             <button
               type="button"
@@ -521,7 +502,7 @@ export function SiteChrome({ children }) {
         {/* Sidebar Footer */}
         <div className="mobile-nav-footer">
           <Link href="/contact" onClick={() => setMenuOpen(false)} className="mobile-nav-concierge-btn">
-            <span>Speak with Fragrance Concierge</span>
+            <span>Contact Us</span>
           </Link>
           <div className="mobile-nav-copyright">
             © {new Date().getFullYear()} Maison Ihsaan Ali Haute Parfumerie

@@ -2,21 +2,106 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_CONTENT, PRODUCTS, SHIPPING, STAGES, money, productById as catalogProductById } from "./catalog";
 import { useStore } from "./store-context";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const pageClass = "inner";
+const HERO_NOTE_STAGES = [
+  {
+    period: "Opening · First 30 minutes",
+    heading: "Top Notes",
+    description: "Fresh spice makes a bright first impression.",
+    notes: ["Black Pepper", "Calabrian Bergamot", "Cardamom"],
+  },
+  {
+    period: "Heart · 1–4 hours",
+    heading: "Heart Notes",
+    description: "Jasmine, smoked birch and incense bring a warm floral heart.",
+    notes: ["Moroccan Jasmine", "Smoked Birch Wood", "Sacred Incense"],
+  },
+  {
+    period: "Drydown · 5–14+ hours",
+    heading: "Base Notes",
+    description: "Amber, sandalwood and musk leave a warm, lasting trail.",
+    notes: ["Ambergris Gold", "Creamy Sandalwood", "Noir Musk"],
+  },
+];
 
-function ProductCard({ product }) {
-  const { add, wishlist, toggleWish } = useStore();
-  const isWish = wishlist.includes(product.id);
+function AnimatedHeroTitle({ text }) {
+  let letterIndex = 0;
+  const words = text.split(" ").map((word) => ({
+    word,
+    letters: Array.from(word).map((letter) => ({
+      letter,
+      index: letterIndex++,
+    })),
+  }));
 
   return (
-    <article className="card luxury-card">
+    <h1 className="hero-olfactory-title">
+      <span className="hero-olfactory-title-sr">{text}</span>
+      <span className="hero-olfactory-title-visual" aria-hidden="true">
+        {words.map(({ word, letters }, wordIndex) => (
+          <span className="hero-olfactory-word" key={`${word}-${wordIndex}`}>
+            {letters.map(({ letter, index }) => (
+              <span
+                className="hero-olfactory-letter"
+                key={`${wordIndex}-${index}`}
+                style={{ animationDelay: `${index * 24}ms` }}
+              >
+                {letter}
+              </span>
+            ))}
+          </span>
+        ))}
+      </span>
+    </h1>
+  );
+}
+
+function AnimatedHeroText({ text, className, startDelay = 0 }) {
+  return (
+    <span className={className}>
+      <span className="hero-olfactory-title-sr">{text}</span>
+      <span className="hero-olfactory-text-visual" aria-hidden="true">
+        {Array.from(text).map((letter, index) => (
+          <span
+            className="hero-olfactory-letter"
+            key={`${index}-${letter}`}
+            style={{ animationDelay: `${startDelay + index * 16}ms` }}
+          >
+            {letter === " " ? "\u00a0" : letter}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function ProductCard({ product, showRating = true, onOpenProduct }) {
+  const { add, wishlist, toggleWish } = useStore();
+  const isWish = wishlist.includes(product.id);
+  const openProduct = () => onOpenProduct?.(product);
+  const handleProductLinkClick = (event) => {
+    if (!onOpenProduct) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openProduct();
+  };
+
+  return (
+    <article
+      className={`card luxury-card ${onOpenProduct ? "has-product-modal" : ""}`}
+      onClick={onOpenProduct ? openProduct : undefined}
+    >
       <div className="im luxury-card-media">
-        <Link href={`/product?id=${product.id}`} aria-label={`View ${product.name}`}>
+        <Link
+          href={`/product?id=${product.id}`}
+          aria-label={`View ${product.name}`}
+          onClick={handleProductLinkClick}
+        >
           <Image
             src={product.img}
             alt={product.name}
@@ -42,7 +127,10 @@ function ProductCard({ product }) {
           type="button"
           aria-pressed={isWish}
           aria-label={`${isWish ? "Remove" : "Save"} ${product.short} ${isWish ? "from" : "to"} wishlist`}
-          onClick={() => toggleWish(product.id)}
+          onClick={(event) => {
+            event.stopPropagation();
+            toggleWish(product.id);
+          }}
         >
           {isWish ? "♥" : "♡"}
         </button>
@@ -53,14 +141,16 @@ function ProductCard({ product }) {
           <span className="luxury-size-tag">{product.size}</span>
         </div>
         <h3 className="cap luxury-card-title">
-          <Link href={`/product?id=${product.id}`}>
+          <Link href={`/product?id=${product.id}`} onClick={handleProductLinkClick}>
             {product.name}
           </Link>
         </h3>
         <p className="luxury-card-tag">{product.tag}</p>
-        <div className="luxury-card-stars" aria-label="5 star rating">
-          ★★★★★ <small>(4.9)</small>
-        </div>
+        {showRating && (
+          <div className="luxury-card-stars" aria-label="5 star rating">
+            ★★★★★ <small>(4.9)</small>
+          </div>
+        )}
         <div className="row luxury-card-footer">
           <div className="luxury-price-wrap">
             <span className="luxury-price">{money(product.price)}</span>
@@ -71,7 +161,10 @@ function ProductCard({ product }) {
             type="button"
             disabled={!product.stock}
             aria-label={`Add ${product.short} to cart`}
-            onClick={(e) => add(product.id, 1, e)}
+            onClick={(event) => {
+              event.stopPropagation();
+              add(product.id, 1, event);
+            }}
           >
             <svg className="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2" /></svg>
             <span>Add to bag</span>
@@ -82,10 +175,17 @@ function ProductCard({ product }) {
   );
 }
 
-function ProductGrid({ products, empty = "No products found." }) {
+function ProductGrid({ products, empty = "No products found.", showRatings = true, onOpenProduct }) {
   return products.length ? (
     <div className={`cards ${products.length === 1 ? "one" : products.length === 2 ? "two" : ""}`}>
-      {products.map((product) => <ProductCard key={product.id} product={product} />)}
+      {products.map((product) => (
+        <ProductCard
+          key={product.id}
+          product={product}
+          showRating={showRatings}
+          onOpenProduct={onOpenProduct}
+        />
+      ))}
     </div>
   ) : <p className="empty">{empty}</p>;
 }
@@ -117,788 +217,190 @@ const FORMULATION_SPECS = {
   },
 };
 
-const PRODUCT_THEMES = {
-  ext: {
-    id: "ext",
-    name: "Extrait de Parfum",
-    primary: "#C2A06A",
-    highlight: "#F4EFE7",
-    glow: "rgba(194, 160, 106, 0.55)",
-    glowStrong: "rgba(194, 160, 106, 0.35)",
-    glowSoft: "rgba(194, 160, 106, 0.18)",
-    surface: "#12110F",
-    surfaceAlt: "#181612",
-    border: "rgba(194, 160, 106, 0.48)",
-    borderSoft: "rgba(194, 160, 106, 0.24)",
-    badgeBg: "rgba(194, 160, 106, 0.16)",
-    taglineColor: "#F4EFE7",
-    btnGradient: "linear-gradient(135deg, #F4EFE7 0%, #D2C2A4 50%, #C2A06A 100%)",
-    btnColor: "#12110F",
-    halo: "radial-gradient(circle, rgba(194, 160, 106, 0.42) 0%, rgba(194, 160, 106, 0.16) 50%, transparent 75%)",
-  },
-  edp: {
-    id: "edp",
-    name: "Eau de Parfum",
-    primary: "#B99256",
-    highlight: "#F8F5EF",
-    glow: "rgba(185, 145, 87, 0.52)",
-    glowStrong: "rgba(185, 145, 87, 0.34)",
-    glowSoft: "rgba(185, 145, 87, 0.17)",
-    surface: "#181612",
-    surfaceAlt: "#12110F",
-    border: "rgba(185, 145, 87, 0.46)",
-    borderSoft: "rgba(185, 145, 87, 0.23)",
-    badgeBg: "rgba(185, 145, 87, 0.15)",
-    taglineColor: "#F8F5EF",
-    btnGradient: "linear-gradient(135deg, #F8F5EF 0%, #D2C2A4 50%, #B99256 100%)",
-    btnColor: "#12110F",
-    halo: "radial-gradient(circle, rgba(185, 145, 87, 0.4) 0%, rgba(185, 145, 87, 0.15) 50%, transparent 75%)",
-  },
-  edt: {
-    id: "edt",
-    name: "Eau de Toilette",
-    primary: "#E1C283",
-    highlight: "#F8F5EF",
-    glow: "rgba(225, 194, 131, 0.52)",
-    glowStrong: "rgba(225, 194, 131, 0.34)",
-    glowSoft: "rgba(225, 194, 131, 0.17)",
-    surface: "#1D1A15",
-    surfaceAlt: "#181612",
-    border: "rgba(225, 194, 131, 0.46)",
-    borderSoft: "rgba(225, 194, 131, 0.23)",
-    badgeBg: "rgba(225, 194, 131, 0.15)",
-    taglineColor: "#F8F5EF",
-    btnGradient: "linear-gradient(135deg, #F8F5EF 0%, #E6D8BD 50%, #E1C283 100%)",
-    btnColor: "#12110F",
-    halo: "radial-gradient(circle, rgba(225, 194, 131, 0.4) 0%, rgba(225, 194, 131, 0.15) 50%, transparent 75%)",
-  },
-};
-
-function LetterByLetter({ text, keyPrefix = "lbl", baseDelay = 0.04, step = 0.022, className = "" }) {
-  if (!text) return null;
-  let charIndex = 0;
-  const words = text.split(" ");
-  return (
-    <span className={`letter-by-letter-stream ${className}`} aria-label={text}>
-      {words.map((word, wordIdx) => {
-        const start = charIndex;
-        charIndex += Array.from(word).length + (wordIdx < words.length - 1 ? 1 : 0);
-        return (
-          <Fragment key={`${keyPrefix}-w-${wordIdx}`}>
-            <span className="letter-word" aria-hidden="true">
-              {Array.from(word).map((ch, idx) => (
-                <span
-                  key={`${keyPrefix}-${wordIdx}-${idx}`}
-                  className="letter-char"
-                  style={{ animationDelay: `${(baseDelay + (start + idx) * step).toFixed(3)}s` }}
-                >
-                  {ch}
-                </span>
-              ))}
-            </span>
-            {wordIdx < words.length - 1 && (
-              <span
-                className="letter-char letter-space"
-                aria-hidden="true"
-                style={{ animationDelay: `${(baseDelay + (start + Array.from(word).length) * step).toFixed(3)}s` }}
-              >
-                {"\u00A0"}
-              </span>
-            )}
-          </Fragment>
-        );
-      })}
-    </span>
-  );
-}
-
-function CollectionShowcase3D({ products, collectionCopy }) {
-  const { add, wishlist, toggleWish } = useStore();
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [animatingFromIndex, setAnimatingFromIndex] = useState(null);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [direction, setDirection] = useState("next");
-  const [isHovered, setIsHovered] = useState(false);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [dragX, setDragX] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const dragStartXRef = useRef(0);
-  const hasMovedRef = useRef(false);
-
-  const activeProduct = products[activeIndex] || products[0];
-  const activeSpec = FORMULATION_SPECS[activeProduct?.id] || FORMULATION_SPECS.ext;
-  const activeTheme = PRODUCT_THEMES[activeProduct?.id] || PRODUCT_THEMES.ext;
-
-  const transitionTimerRef = useRef(null);
-
-  const goTo = useCallback((nextIdx, dir = "next") => {
-    if (nextIdx === activeIndex) return;
-    if (transitionTimerRef.current) {
-      clearTimeout(transitionTimerRef.current);
-    }
-    setDirection(dir);
-    setAnimatingFromIndex(activeIndex);
-    setActiveIndex(nextIdx);
-    setIsTransitioning(true);
-    transitionTimerRef.current = setTimeout(() => {
-      setIsTransitioning(false);
-      setAnimatingFromIndex(null);
-    }, 650);
-  }, [activeIndex]);
-
-  useEffect(() => {
-    return () => {
-      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
-    };
-  }, []);
-
-  const handleNext = useCallback(() => {
-    goTo((activeIndex + 1) % products.length, "next");
-  }, [activeIndex, goTo, products.length]);
-
-  const handlePrev = useCallback(() => {
-    goTo((activeIndex - 1 + products.length) % products.length, "prev");
-  }, [activeIndex, goTo, products.length]);
-
-  // Autoplay loop (5.5 seconds) with pause on hover or dragging
-  useEffect(() => {
-    if (isHovered || isDragging || isTransitioning || products.length <= 1) return undefined;
-    const timer = setInterval(() => {
-      handleNext();
-    }, 5500);
-    return () => clearInterval(timer);
-  }, [handleNext, isHovered, isDragging, isTransitioning, products.length]);
-
-  // Pointer drag gestures (Fluid, non-blocking mobile touch & mouse grab)
-  const pointerStartPosRef = useRef({ x: 0, y: 0 });
-  const isPointerInteractingRef = useRef(false);
-  const isHorizontalDragRef = useRef(false);
-
-  // Dedicated touch gesture handling for mobile screens
-  const touchStartRef = useRef({ x: 0, y: 0 });
-  const isTouchSwipingRef = useRef(false);
-
-  const handleTouchStart = (e) => {
-    if (!e.touches || e.touches.length !== 1) return;
-    const t = e.touches[0];
-    touchStartRef.current = { x: t.clientX, y: t.clientY };
-    isTouchSwipingRef.current = false;
-    hasMovedRef.current = false;
-  };
-
-  const handleTouchMove = (e) => {
-    if (!e.touches || e.touches.length !== 1) return;
-    const t = e.touches[0];
-    const diffX = t.clientX - touchStartRef.current.x;
-    const diffY = t.clientY - touchStartRef.current.y;
-
-    if (!isTouchSwipingRef.current) {
-      if (Math.abs(diffX) > 10 || Math.abs(diffY) > 10) {
-        if (Math.abs(diffX) > Math.abs(diffY)) {
-          isTouchSwipingRef.current = true;
-          hasMovedRef.current = true;
-          setIsDragging(true);
-        } else {
-          return;
-        }
-      } else {
-        return;
-      }
-    }
-
-    if (isTouchSwipingRef.current) {
-      setDragX(diffX);
-    }
-  };
-
-  const handleTouchEnd = () => {
-    if (isTouchSwipingRef.current) {
-      const movedX = dragX;
-      setIsDragging(false);
-      isTouchSwipingRef.current = false;
-      if (Math.abs(movedX) > 25) {
-        if (movedX < 0) {
-          handleNext();
-        } else {
-          handlePrev();
-        }
-      }
-      setDragX(0);
-    }
-  };
-
-  const handlePointerDown = (e) => {
-    if (e.pointerType === "touch") return; // Touch handled by touch events
-    if (e.button !== undefined && e.button !== 0) return;
-    pointerStartPosRef.current = { x: e.clientX, y: e.clientY };
-    dragStartXRef.current = e.clientX;
-    isPointerInteractingRef.current = true;
-    isHorizontalDragRef.current = false;
-    hasMovedRef.current = false;
-  };
-
-  const handlePointerMove = (e) => {
-    if (!isPointerInteractingRef.current) {
-      if (e.pointerType === "mouse") {
-        const card = e.currentTarget;
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left - rect.width / 2;
-        const y = e.clientY - rect.top - rect.height / 2;
-        setTilt({
-          x: (x / (rect.width / 2)) * 10,
-          y: -(y / (rect.height / 2)) * 10,
-        });
-      }
-      return;
-    }
-
-    const diffX = e.clientX - pointerStartPosRef.current.x;
-    const diffY = e.clientY - pointerStartPosRef.current.y;
-
-    if (!isHorizontalDragRef.current) {
-      if (Math.abs(diffX) > 8 || Math.abs(diffY) > 8) {
-        if (Math.abs(diffX) > Math.abs(diffY)) {
-          isHorizontalDragRef.current = true;
-          setIsDragging(true);
-          try {
-            e.currentTarget.setPointerCapture(e.pointerId);
-          } catch (err) {}
-        } else {
-          isPointerInteractingRef.current = false;
-          setIsDragging(false);
-          setDragX(0);
-          return;
-        }
-      } else {
-        return;
-      }
-    }
-
-    if (isHorizontalDragRef.current) {
-      if (Math.abs(diffX) > 10) {
-        hasMovedRef.current = true;
-      }
-      setDragX(diffX);
-    }
-  };
-
-  const handlePointerUp = (e) => {
-    if (!isPointerInteractingRef.current && !isDragging) return;
-    const wasDragging = isHorizontalDragRef.current || isDragging;
-    isPointerInteractingRef.current = false;
-    isHorizontalDragRef.current = false;
-    setIsDragging(false);
-
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch (err) {}
-
-    // Flip threshold: 28px drag
-    if (wasDragging && Math.abs(dragX) > 28) {
-      if (dragX < 0) {
-        handleNext();
-      } else {
-        handlePrev();
-      }
-    }
-    setDragX(0);
-  };
-
-  const handlePointerCancel = () => {
-    isPointerInteractingRef.current = false;
-    isHorizontalDragRef.current = false;
-    setIsDragging(false);
-    setDragX(0);
-  };
-
-  const handleMouseEnter = () => {
-    if (typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches) {
-      setIsHovered(true);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({ x: 0, y: 0 });
-    setIsHovered(false);
-  };
+function CollectionProductGrid({ products, collectionCopy }) {
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const closeModal = useCallback(() => setSelectedProduct(null), []);
 
   if (!products.length) return null;
 
   return (
-    <section
-      className={`luxury-collection-showcase-3d ${isHovered ? "is-hovered" : ""}`}
-      aria-label="3D Fragrance Collection Showcase"
-    >
-      <div className="wrap showcase-grid-layout">
-        
-        {/* Left Column: Dynamically Animated Perfume Story & Formulation Specs */}
-        <div 
-          className={`showcase-text-stage ${isTransitioning ? "is-transitioning" : "is-active"}`}
-        >
-          {/* Quick Expression Switcher Tabs */}
-          <div className="showcase-expression-nav" role="tablist" aria-label="Fragrance Expressions">
-            {products.map((prod, idx) => {
-              const isPillActive = idx === activeIndex;
-              const pTheme = PRODUCT_THEMES[prod.id] || PRODUCT_THEMES.ext;
-              return (
-                <button
-                  key={prod.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isPillActive}
-                  className={`expression-nav-pill ${isPillActive ? "is-active" : ""}`}
-                  style={isPillActive ? {
-                    borderColor: pTheme.border,
-                    color: pTheme.highlight,
-                    boxShadow: `0 4px 16px ${pTheme.glowSoft}`,
-                  } : undefined}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    goTo(idx, idx > activeIndex ? "next" : "prev");
-                  }}
-                >
-                  <span className="pill-index">0{idx + 1}</span>
-                  <span className="pill-name pill-name-desktop">{prod.short}</span>
-                  <span className="pill-name pill-name-mobile">
-                    {prod.id === "ext" ? "Extrait" : prod.id === "edp" ? "EDP" : "EDT"}
-                  </span>
-                  {isPillActive && (
-                    <span className="pill-progress-indicator" style={{ background: pTheme.highlight }} />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Eyebrow with formulation tag and letter-by-letter reveal */}
-          <div className="showcase-eyebrow-row">
-            <span className="cap dk showcase-eyebrow" style={{ color: activeTheme.primary }}>
-              <LetterByLetter
-                key={`eyebrow-${activeProduct.id}`}
-                text={`HAUTE PARFUMERIE · EXPRESSION 0${activeIndex + 1} OF 0${products.length}`}
-                baseDelay={0.02}
-                step={0.012}
-              />
-            </span>
-            <span 
-              className="showcase-badge-soft"
-              style={{
-                background: activeTheme.badgeBg,
-                borderColor: activeTheme.border,
-                color: activeTheme.highlight,
-              }}
-            >
-              {activeSpec.concentration}
-            </span>
-          </div>
-
-          {/* Dynamic Main Title: Letter-by-Letter 3D Flip Cascade with matching product gradient */}
-          <h2 
-            className="showcase-title"
-            style={{
-              "--title-grad": `linear-gradient(135deg, #FFFFFF 0%, ${activeTheme.highlight} 50%, ${activeTheme.primary} 100%)`,
-            }}
-          >
-            <LetterByLetter
-              key={`title-${activeProduct.id}`}
-              text={activeProduct.name}
-              baseDelay={0.06}
-              step={0.024}
-            />
-          </h2>
-
-          {/* Tagline: Letter-by-Letter Reveal */}
-          <p className="showcase-tagline" style={{ color: activeTheme.taglineColor }}>
-            “<LetterByLetter
-              key={`tag-${activeProduct.id}`}
-              text={activeProduct.tag}
-              baseDelay={0.20}
-              step={0.016}
-            />”
-          </p>
-
-          {/* Formulation Description */}
-          <p className="showcase-desc">
-            {activeProduct.desc}
-          </p>
-
-          {/* Formulation Meta Specs with matching accent colors */}
-          <div className="showcase-specs-grid" style={{ borderColor: activeTheme.borderSoft }}>
-            <div className="showcase-spec-item">
-              <span className="spec-label" style={{ color: activeTheme.primary }}>Flacon Architecture</span>
-              <strong className="spec-value">{activeProduct.size} · Heavy French Glass</strong>
-            </div>
-            <div className="showcase-spec-item">
-              <span className="spec-label" style={{ color: activeTheme.primary }}>Olfactory Signature</span>
-              <strong className="spec-value">{activeSpec.notesHighlight}</strong>
-            </div>
-            <div className="showcase-spec-item">
-              <span className="spec-label" style={{ color: activeTheme.primary }}>Longevity & Sillage</span>
-              <strong className="spec-value">{activeSpec.sillage}</strong>
-            </div>
-            <div className="showcase-spec-item">
-              <span className="spec-label" style={{ color: activeTheme.primary }}>Sensory Character</span>
-              <strong className="spec-value">{activeSpec.mood}</strong>
-            </div>
-          </div>
-
-          {/* Pricing & Call To Action matching product color scheme */}
-          <div className="showcase-cta-row">
-            <div className="showcase-price-box">
-              <span className="price-label" style={{ color: activeTheme.primary }}>Price</span>
-              <span className="showcase-big-price" style={{ color: activeTheme.primary }}>{money(activeProduct.price)}</span>
-              <small className="price-sub" style={{ color: activeTheme.highlight }}>Free Nationwide Express Delivery</small>
-            </div>
-            <div className="showcase-cta-buttons">
-              <button
-                type="button"
-                className="btn showcase-main-btn"
-                disabled={!activeProduct.stock}
-                style={{
-                  background: activeTheme.btnGradient,
-                  color: activeTheme.btnColor,
-                  boxShadow: `0 4px 20px ${activeTheme.glowSoft}`,
-                }}
-                onClick={(e) => add(activeProduct.id, 1, e)}
-              >
-                <span>Add {activeProduct.short} to Bag</span>
-              </button>
-              <Link 
-                href={`/product?id=${activeProduct.id}`} 
-                className="btn line showcase-secondary-btn"
-                style={{
-                  borderColor: activeTheme.primary,
-                  color: activeTheme.highlight,
-                }}
-              >
-                <span>View Full Notes</span>
-                <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Shop All Link */}
-          <div className="showcase-shop-all-strip">
-            <Link href="/shop" className="showcase-shop-all-link">
-              <span>View all 3 expressions in the catalog</span>
-              <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Right Column: 3D Perspective Floating Card Stage with Mouse Grab & 3D Flip */}
-        <div 
-          className={`showcase-3d-stage ${isDragging ? "is-user-dragging" : ""}`}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerCancel}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          onTouchCancel={handleTouchEnd}
-        >
-          <div className="showcase-3d-viewport">
-            {products.map((prod, idx) => {
-              const count = products.length;
-              let offset = idx - activeIndex;
-              if (offset < -1) offset += count;
-              if (offset > 1) offset -= count;
-
-              const isCurrent = offset === 0;
-              const isNext = offset === 1 || (activeIndex === count - 1 && idx === 0);
-              const isPrev = offset === -1 || (activeIndex === 0 && idx === count - 1);
-              const isIncoming = isTransitioning && idx === activeIndex;
-              const isOutgoing = isTransitioning && idx === animatingFromIndex;
-
-              const cardTheme = PRODUCT_THEMES[prod.id] || PRODUCT_THEMES.ext;
-              const prodSpec = FORMULATION_SPECS[prod.id] || FORMULATION_SPECS.ext;
-              const isProdWish = wishlist.includes(prod.id);
-
-              let cardClass = "showcase-3d-card";
-              let transformStyle = {};
-
-              if (isDragging) {
-                // Interactive real-time rotational drag around the 3D circle with Flip-Over dynamics
-                if (isCurrent) {
-                  cardClass += " is-center";
-                  const dragRotY = tilt.x + (dragX / 160) * 75;
-                  const dragShiftX = dragX * 0.65;
-                  const dragShiftZ = 50 - Math.min(Math.abs(dragX) * 0.4, 50);
-                  const dragScale = 1 - Math.min(Math.abs(dragX) / 1000, 0.08);
-                  transformStyle = {
-                    transform: `perspective(1200px) translateX(${dragShiftX}px) translateZ(${dragShiftZ}px) rotateY(${dragRotY}deg) rotateX(${tilt.y}deg) scale(${dragScale})`,
-                    opacity: 1,
-                    zIndex: 10,
-                    transition: "none",
-                    cursor: "grabbing",
-                    borderColor: cardTheme.primary,
-                    boxShadow: `0 35px 85px rgba(15, 14, 13, 0.9), 0 0 50px ${cardTheme.glow}`,
-                  };
-                } else if (isNext) {
-                  cardClass += " is-next";
-                  if (dragX < 0) {
-                    const p = Math.min(Math.abs(dragX) / 200, 1);
-                    const curX = 35 - p * 35;
-                    const curZ = -90 + p * 140;
-                    const curRot = -20 + p * 20;
-                    const curScale = 0.82 + p * 0.18;
-                    transformStyle = {
-                      transform: `perspective(1200px) translateX(${curX}%) translateZ(${curZ}px) rotateY(${curRot}deg) scale(${curScale})`,
-                      opacity: 0.6 + p * 0.4,
-                      zIndex: p > 0.5 ? 9 : 5,
-                      transition: "none",
-                      cursor: "pointer",
-                      borderColor: p > 0.5 ? cardTheme.primary : cardTheme.borderSoft,
-                    };
-                  } else {
-                    transformStyle = {
-                      transition: "none",
-                      cursor: "pointer",
-                      borderColor: cardTheme.borderSoft,
-                    };
-                  }
-                } else if (isPrev) {
-                  cardClass += " is-prev";
-                  if (dragX > 0) {
-                    const p = Math.min(dragX / 200, 1);
-                    const curX = -35 + p * 35;
-                    const curZ = -90 + p * 140;
-                    const curRot = 20 - p * 20;
-                    const curScale = 0.82 + p * 0.18;
-                    transformStyle = {
-                      transform: `perspective(1200px) translateX(${curX}%) translateZ(${curZ}px) rotateY(${curRot}deg) scale(${curScale})`,
-                      opacity: 0.6 + p * 0.4,
-                      zIndex: p > 0.5 ? 9 : 4,
-                      transition: "none",
-                      cursor: "pointer",
-                      borderColor: p > 0.5 ? cardTheme.primary : cardTheme.borderSoft,
-                    };
-                  } else {
-                    transformStyle = {
-                      transition: "none",
-                      cursor: "pointer",
-                      borderColor: cardTheme.borderSoft,
-                    };
-                  }
-                } else {
-                  cardClass += " is-hidden";
-                  transformStyle = {
-                    pointerEvents: "none",
-                  };
-                }
-              } else if (isTransitioning) {
-                // True 3D Flip-Over animation state
-                if (isIncoming) {
-                  cardClass += direction === "next" ? " is-flipover-in-next" : " is-flipover-in-prev";
-                  transformStyle = {
-                    borderColor: cardTheme.primary,
-                    boxShadow: `0 35px 85px rgba(15, 14, 13, 0.9), 0 0 50px ${cardTheme.glow}`,
-                  };
-                } else if (isOutgoing) {
-                  cardClass += direction === "next" ? " is-flipover-out-next" : " is-flipover-out-prev";
-                  transformStyle = {
-                    borderColor: cardTheme.borderSoft,
-                  };
-                } else {
-                  cardClass += offset > 0 ? " is-next" : " is-prev";
-                  transformStyle = {
-                    borderColor: cardTheme.borderSoft,
-                  };
-                }
-              } else {
-                // 3D Circular Cylinder Carousel at rest with individual matching color themes
-                if (isCurrent) {
-                  cardClass += " is-center";
-                  transformStyle = {
-                    transform: `perspective(1200px) rotateX(${tilt.y}deg) rotateY(${tilt.x}deg) translateZ(50px) scale(1)`,
-                    opacity: 1,
-                    zIndex: 10,
-                    cursor: "grab",
-                    borderColor: cardTheme.primary,
-                    boxShadow: `0 35px 85px rgba(15, 14, 13, 0.9), 0 0 50px ${cardTheme.glow}`,
-                  };
-                } else if (isNext) {
-                  cardClass += " is-next";
-                  transformStyle = {
-                    cursor: "pointer",
-                    borderColor: cardTheme.borderSoft,
-                  };
-                } else if (isPrev) {
-                  cardClass += " is-prev";
-                  transformStyle = {
-                    cursor: "pointer",
-                    borderColor: cardTheme.borderSoft,
-                  };
-                } else {
-                  cardClass += " is-hidden";
-                  transformStyle = {
-                    pointerEvents: "none",
-                  };
-                }
-              }
-
-              return (
-                <div
-                  key={prod.id}
-                  className={cardClass}
-                  style={{
-                    ...transformStyle,
-                    "--card-primary": cardTheme.primary,
-                    "--card-highlight": cardTheme.highlight,
-                    "--card-glow": cardTheme.glow,
-                    "--card-glow-strong": cardTheme.glowStrong,
-                    "--card-glow-soft": cardTheme.glowSoft,
-                    "--card-halo": cardTheme.halo,
-                    "--card-border-soft": cardTheme.borderSoft,
-                  }}
-                  onMouseEnter={handleMouseEnter}
-                  onMouseLeave={handleMouseLeave}
-                  onClick={(e) => {
-                    if (hasMovedRef.current) {
-                      e.preventDefault();
-                      return;
-                    }
-                    if (!isCurrent) goTo(idx, isNext ? "next" : "prev");
-                  }}
-                >
-                  {/* Matching Product Ambient Halo Glow */}
-                  <div 
-                    className="showcase-card-ambient-glow" 
-                    style={{ background: cardTheme.halo }}
-                  />
-
-                  {/* 3D Flip Light Reflection Sheen */}
-                  <div className="showcase-card-flip-sheen" />
-
-                  {/* Bottle Media Frame (Larger Card Architecture) */}
-                  <div className="showcase-card-media">
-                    <Link 
-                      href={`/product?id=${prod.id}`}
-                      tabIndex={isCurrent ? 0 : -1}
-                      onClick={(e) => {
-                        if (hasMovedRef.current) e.preventDefault();
-                      }}
-                    >
-                      <Image
-                        src={prod.img}
-                        alt={prod.name}
-                        fill
-                        sizes="(max-width: 768px) 88vw, 480px"
-                        style={{ objectFit: "contain" }}
-                        priority={isCurrent}
-                        unoptimized
-                        key={`${prod.id}-${prod.img}-${activeIndex}`}
-                        className="showcase-bottle-img"
-                      />
-                    </Link>
-                    <div className="showcase-card-badges">
-                      <span 
-                        className="showcase-badge-pill"
-                        style={{
-                          borderColor: cardTheme.border,
-                          color: cardTheme.highlight,
-                          background: cardTheme.badgeBg,
-                        }}
-                      >
-                        {prodSpec.badge}
-                      </span>
-                      <span className="showcase-size-tag">{prod.size}</span>
-                    </div>
-                    <button
-                      className={`heart showcase-heart-btn ${isProdWish ? "is-active" : ""}`}
-                      type="button"
-                      aria-label={`${isProdWish ? "Remove" : "Save"} ${prod.short} to wishlist`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleWish(prod.id);
-                      }}
-                    >
-                      {isProdWish ? "♥" : "♡"}
-                    </button>
-                  </div>
-
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Mouse Drag & Swipe Instruction Hint */}
-          <div className="showcase-drag-hint" aria-hidden="true">
-            <span className="drag-hint-icon">‹‹</span>
-            <span className="drag-hint-text">Drag with mouse to flip expressions</span>
-            <span className="drag-hint-icon">››</span>
-          </div>
-
-          {/* Mobile Direct Tap Flip Arrows */}
-          <div className="showcase-mobile-nav-arrows" aria-label="Fragrance carousel navigation">
-            <button
-              type="button"
-              className="showcase-mobile-arrow showcase-arrow-prev"
-              aria-label="Previous fragrance"
-              onClick={(e) => {
-                e.stopPropagation();
-                handlePrev();
-              }}
-            >
-              ‹
-            </button>
-            <span className="showcase-mobile-counter">
-              0{activeIndex + 1} / 0{products.length}
-            </span>
-            <button
-              type="button"
-              className="showcase-mobile-arrow showcase-arrow-next"
-              aria-label="Next fragrance"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleNext();
-              }}
-            >
-              ›
-            </button>
-          </div>
-        </div>
-
+    <section className="luxury-collection-showcase-3d home-product-grid-section" aria-labelledby="home-collection-title">
+      <div className="wrap home-product-grid-wrap">
+        <header className="home-product-grid-header">
+          <span className="cap gold">{collectionCopy.eyebrow}</span>
+          <h2 id="home-collection-title">{collectionCopy.heading}</h2>
+          <p>{collectionCopy.body}</p>
+        </header>
+        <ProductGrid
+          products={products}
+          showRatings
+          onOpenProduct={setSelectedProduct}
+        />
+        <Link className="btn line cap home-product-grid-link" href={collectionCopy.button_href}>
+          <span>{collectionCopy.button_text}</span>
+          <span aria-hidden="true">→</span>
+        </Link>
       </div>
+      {selectedProduct && (
+        <ProductDetailsModal product={selectedProduct} onClose={closeModal} />
+      )}
     </section>
+  );
+}
+
+function ProductDetailsModal({ product, onClose }) {
+  const { add } = useStore();
+  const [isClosing, setIsClosing] = useState(false);
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const spec = FORMULATION_SPECS[product.id] || FORMULATION_SPECS.edp;
+  const requestClose = useCallback(() => setIsClosing(true), []);
+
+  useEffect(() => {
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        requestClose();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = dialogRef.current?.querySelectorAll(
+        'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus?.();
+    };
+  }, [requestClose]);
+
+  return (
+    <div
+      className={`home-product-modal-overlay ${isClosing ? "is-closing" : ""}`}
+      onClick={requestClose}
+      onAnimationEnd={(event) => {
+        if (isClosing && event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        className={`home-product-modal ${isClosing ? "is-closing" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="home-product-modal-title"
+        ref={dialogRef}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          ref={closeButtonRef}
+          className="home-product-modal-close"
+          type="button"
+          aria-label={`Close ${product.name} details`}
+          onClick={requestClose}
+        >
+          ×
+        </button>
+        <div className="home-product-modal-image">
+          <Image
+            src={product.img}
+            alt={product.name}
+            fill
+            sizes="(max-width: 700px) 100vw, 45vw"
+            style={{ objectFit: "contain", objectPosition: product.pos || "50% 50%" }}
+            unoptimized
+          />
+        </div>
+        <div className="home-product-modal-content">
+          <span className="home-product-modal-eyebrow">{spec.concentration}</span>
+          <h2 id="home-product-modal-title">{product.name}</h2>
+          <p className="home-product-modal-tag">{product.tag}</p>
+          <p className="home-product-modal-description">{product.desc}</p>
+
+          <dl className="home-product-modal-notes">
+            <div>
+              <dt>Top notes</dt>
+              <dd>{spec.notes.top}</dd>
+            </div>
+            <div>
+              <dt>Heart notes</dt>
+              <dd>{spec.notes.heart}</dd>
+            </div>
+            <div>
+              <dt>Base notes</dt>
+              <dd>{spec.notes.base}</dd>
+            </div>
+          </dl>
+
+          <div className="home-product-modal-footer">
+            <div>
+              <span className="home-product-modal-size">{product.size}</span>
+              <strong>{money(product.price)}</strong>
+            </div>
+            <button
+              className="btn home-product-modal-add"
+              type="button"
+              disabled={!product.stock}
+              onClick={(event) => add(product.id, 1, event)}
+            >
+              {product.stock ? "Add to bag" : "Sold out"}
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
 
 function HomePage() {
   const { products, content } = useStore();
   const fragranceProducts = products.filter((product) => product.type === "fragrance");
-  const heroCopy = { ...DEFAULT_CONTENT.hero_copy, ...content.hero_copy };
   const collectionCopy = { ...DEFAULT_CONTENT.collection_copy, ...content.collection_copy };
   const lifestyleCopy = { ...DEFAULT_CONTENT.lifestyle_copy, ...content.lifestyle_copy };
   const heroMedia = { ...DEFAULT_CONTENT.hero_image, ...content.hero_image };
   const lifestyleMedia = { ...DEFAULT_CONTENT.lifestyle_image, ...content.lifestyle_image };
-  const [homeReviews, setHomeReviews] = useState([]);
+  const [activeHeroStageIndex, setActiveHeroStageIndex] = useState(0);
+  const [isHeroStageVisible, setIsHeroStageVisible] = useState(true);
+  const activeHeroStage = HERO_NOTE_STAGES[activeHeroStageIndex];
 
   useEffect(() => {
-    let cancelled = false;
-    Promise.all(products.map(async (product) => {
-      try {
-        const response = await fetch(`/api/reviews?productId=${encodeURIComponent(product.id)}`);
-        const result = await response.json();
-        return (result.reviews || []).map((r) => ({ ...r, productName: product.short }));
-      } catch {
-        return [];
-      }
-    })).then((all) => {
-      if (!cancelled) {
-        const flat = all.flat().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-        setHomeReviews(flat.slice(0, 3));
-      }
-    });
-    return () => { cancelled = true; };
-  }, [products]);
+    const intervalId = setInterval(() => setIsHeroStageVisible(false), 5200);
+    return () => clearInterval(intervalId);
+  }, []);
+
+  useEffect(() => {
+    if (isHeroStageVisible) return undefined;
+    const timeoutId = setTimeout(() => {
+      setActiveHeroStageIndex((current) => (current + 1) % HERO_NOTE_STAGES.length);
+      setIsHeroStageVisible(true);
+    }, 430);
+    return () => clearTimeout(timeoutId);
+  }, [isHeroStageVisible]);
 
   return (
     <main className="luxury-home-main">
       {/* Cinematic Hero */}
-      <section className="hero luxury-hero">
+      <section className="hero luxury-hero hero-olfactory-showcase">
         <Image
           className="heroimg"
           src={heroMedia.image}
@@ -920,112 +422,39 @@ function HomePage() {
           </>
         )}
 
-        <div className="copy luxury-hero-copy">
-          <div className="luxury-hero-badge">
-            <span className="badge-flair">✦</span>
-            <span className="cap gold">HAUTE PARFUMERIE · PARIS / LAHORE</span>
-          </div>
-          <h1>{heroCopy.heading}</h1>
-          <p>{heroCopy.body}</p>
-          <div className="luxury-hero-actions">
-            <Link className="btn cap luxury-primary-btn" href={heroCopy.button_href}>
-              <span>{heroCopy.button_text}</span>
-              <span className="btn-arrow" aria-hidden="true">→</span>
-            </Link>
-            <Link className="btn line cap luxury-secondary-btn" href="/story">
-              <span>The Atelier Story</span>
-            </Link>
-          </div>
-
-        </div>
-      </section>
-
-      {/* Haute Parfumerie Brand Trust Pillars */}
-      <section className="luxury-pillars-strip wrap" aria-label="Artisanal Standards">
-        <div className="luxury-pillar-card">
-          <svg className="pillar-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
-          <div className="pillar-text">
-            <strong>French Grasse Concentrates</strong>
-            <p>Macerated with pure floral, amber, and resin absolutes from France for unrivaled depth.</p>
-          </div>
-        </div>
-        <div className="luxury-pillar-card">
-          <svg className="pillar-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/></svg>
-          <div className="pillar-text">
-            <strong>14+ Hour Beast Longevity</strong>
-            <p>High Extrait oil concentration formulated to project with magnetic sillage through day and night.</p>
-          </div>
-        </div>
-        <div className="luxury-pillar-card">
-          <svg className="pillar-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h16v11H4zM4 8l2-3h12l2 3M12 8v11M9.5 5.5h5"/></svg>
-          <div className="pillar-text">
-            <strong>Bespoke Velvet Coffret</strong>
-            <p>Delivered in our signature magnetic presentation coffret with certificate of authenticity.</p>
-          </div>
-        </div>
-        <div className="luxury-pillar-card">
-          <svg className="pillar-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h10v9H3zM13 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
-          <div className="pillar-text">
-            <strong>Nationwide Express Courier</strong>
-            <p>Insured courier delivery across Pakistan with verified Cash on Delivery & IBFT.</p>
+        <div className="copy luxury-hero-copy hero-olfactory-copy">
+          <header className={`hero-olfactory-heading ${isHeroStageVisible ? "" : "is-exiting"}`}>
+            <div className="luxury-hero-badge">
+              <span className="badge-flair">✦</span>
+              <span className="cap gold">NOTES</span>
+            </div>
+            <AnimatedHeroTitle key={activeHeroStage.heading} text={activeHeroStage.heading} />
+            <p className="hero-olfactory-intro">Maison Ihsaan Ali</p>
+          </header>
+          <div className="hero-olfactory-grid" role="group" aria-label="Velvet Smoke scent progression">
+            <article
+              className={`hero-olfactory-card ${isHeroStageVisible ? "is-entering" : "is-exiting"}`}
+              key={activeHeroStage.heading}
+            >
+              <span className="hero-olfactory-period">
+                <AnimatedHeroText text={activeHeroStage.period} startDelay={360} />
+              </span>
+              <p>
+                <AnimatedHeroText text={activeHeroStage.description} className="hero-olfactory-description" startDelay={520} />
+              </p>
+              <ul className="hero-olfactory-notes">
+                {activeHeroStage.notes.map((note, index) => (
+                  <li key={note}>
+                    <AnimatedHeroText text={note} startDelay={720 + index * 160} />
+                  </li>
+                ))}
+              </ul>
+            </article>
           </div>
         </div>
       </section>
 
-      {/* 3D Interactive Animated Fragrance Collection Showcase */}
-      <CollectionShowcase3D products={fragranceProducts} collectionCopy={collectionCopy} />
-
-      {/* The Olfactory Notes Pyramid Section */}
-      <section className="luxury-notes-pyramid-section" aria-labelledby="notes-pyramid-title">
-        <div className="wrap">
-          <div className="notes-pyramid-header">
-            <span className="cap gold">THE OLFACTORY ARCHITECTURE</span>
-            <h2 id="notes-pyramid-title">The Anatomy of Velvet Smoke</h2>
-            <p>An evolving sensory progression composed with high-grade perfume absolutes.</p>
-          </div>
-
-          <div className="notes-pyramid-grid">
-            <div className="pyramid-tier-card tier-top">
-              <div className="tier-tag">
-                <span className="tier-time">Opening · First 30 Mins</span>
-                <h3>Top Notes</h3>
-              </div>
-              <p className="tier-desc">A sparkling, invigorating aura that captures attention immediately.</p>
-              <div className="tier-notes-pills">
-                <span className="note-pill">Black Pepper</span>
-                <span className="note-pill">Calabrian Bergamot</span>
-                <span className="note-pill">Cardamom</span>
-              </div>
-            </div>
-
-            <div className="pyramid-tier-card tier-heart">
-              <div className="tier-tag">
-                <span className="tier-time">Heart · Hours 1 to 4</span>
-                <h3>Heart Notes</h3>
-              </div>
-              <p className="tier-desc">The opulent, seductive floral-woody core that defines your signature trail.</p>
-              <div className="tier-notes-pills">
-                <span className="note-pill">Moroccan Jasmine</span>
-                <span className="note-pill">Smoked Birch Wood</span>
-                <span className="note-pill">Sacred Incense</span>
-              </div>
-            </div>
-
-            <div className="pyramid-tier-card tier-base">
-              <div className="tier-tag">
-                <span className="tier-time">Drydown · Hours 5 to 14+</span>
-                <h3>Base Notes</h3>
-              </div>
-              <p className="tier-desc">The intoxicating, warm foundation that clings intimately to skin and fabric.</p>
-              <div className="tier-notes-pills">
-                <span className="note-pill">Ambergris Gold</span>
-                <span className="note-pill">Creamy Sandalwood</span>
-                <span className="note-pill">Noir Musk</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <CollectionProductGrid products={fragranceProducts} collectionCopy={collectionCopy} />
 
       {/* Lifestyle Cinematic Showcase */}
       <section className="lifestyle luxury-lifestyle-section">
@@ -1065,37 +494,6 @@ function HomePage() {
         </div>
       </section>
 
-      {/* Authentic Client Reviews (Dynamically loaded from database) */}
-      <section className="luxury-client-praise-section wrap" aria-label="Customer Reviews">
-        <div className="praise-section-header">
-          <span className="cap gold">CLIENT REFLECTIONS</span>
-          <h2>Words from Fragrance Patrons</h2>
-          <p style={{ color: "#E6D8BD", maxWidth: 640, margin: "10px auto 0", fontSize: 16 }}>
-            Genuine experiences from clients who have worn Maison Ihsaan Ali. Every review is authentic and moderated before publishing.
-          </p>
-        </div>
-        {homeReviews.length > 0 ? (
-          <div className="praise-cards-grid">
-            {homeReviews.map((review) => (
-              <article className="praise-card" key={review.id}>
-                <div className="praise-stars">{"★".repeat(review.stars)}{"☆".repeat(5 - review.stars)}</div>
-                <blockquote>&ldquo;{review.text}&rdquo;</blockquote>
-                <div className="praise-author">
-                  <strong>{review.name}</strong>
-                  <small>{review.verifiedPurchase ? "✓ Verified Buyer" : "Fragrance Patron"} · {review.productName || "Maison Ihsaan Ali"}</small>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div style={{ textAlign: "center", padding: "40px 24px", background: "rgba(24, 17, 11, 0.7)", border: "1px solid rgba(99, 134, 195, 0.22)", borderRadius: 10, maxWidth: 640, margin: "30px auto 0" }}>
-            <p style={{ color: "#F4EFE7", fontSize: 17, lineHeight: 1.6, margin: "0 0 18px" }}>
-              Every bottle carries a story. After experiencing your fragrance, share your reflections directly on the fragrance page.
-            </p>
-            <Link href="/shop" className="btn cap">Explore The Collection</Link>
-          </div>
-        )}
-      </section>
     </main>
   );
 }
