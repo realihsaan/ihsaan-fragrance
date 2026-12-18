@@ -13621,7 +13621,7 @@ html[data-theme="light"] #drawer .cart-remove {
 
 .hero-typewriter-label {
   color: #C2A06A;
-  font-size: 9.5px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.34em;
   text-transform: uppercase;
@@ -13632,7 +13632,7 @@ html[data-theme="light"] #drawer .cart-remove {
   min-height: 1.35em;
   color: #F4EFE7;
   font-family: var(--font-display), var(--serif);
-  font-size: clamp(15px, 1.5vw, 21px);
+  font-size: clamp(24px, 2.8vw, 38px);
   font-weight: 500;
   letter-spacing: 0.06em;
   white-space: nowrap;
@@ -13840,7 +13840,7 @@ html[data-theme="light"] #drawer .cart-remove {
   font-weight: 500;
   letter-spacing: 0.05em;
   line-height: 1;
-  color: rgba(194, 160, 106, 0.05);
+  color: rgba(231, 201, 141, 0.16);
   white-space: nowrap;
   pointer-events: none;
   user-select: none;

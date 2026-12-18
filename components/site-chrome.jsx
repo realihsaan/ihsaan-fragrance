@@ -242,7 +242,7 @@ export function SiteChrome({ children }) {
             </p>
             <div className="footer-socials" aria-label="Follow Maison Ihsaan Ali">
               <a
-                href="https://www.instagram.com/"
+                href="https://www.instagram.com/missionehsanali?fqnt=bDZwbHlnNXJkMzI1"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -255,7 +255,7 @@ export function SiteChrome({ children }) {
                 </svg>
               </a>
               <a
-                href="https://www.facebook.com/"
+                href="https://www.facebook.com/share/1EZrMDbDnt/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -266,7 +266,7 @@ export function SiteChrome({ children }) {
                 </svg>
               </a>
               <a
-                href="https://www.tiktok.com/"
+                href="https://www.tiktok.com/@missionehsaanali?_r=1&_t=ZS-9CKw6VnG2io"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="TikTok"
@@ -277,7 +277,7 @@ export function SiteChrome({ children }) {
                 </svg>
               </a>
               <a
-                href="https://wa.me/"
+                href="https://wa.me/923278185067"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
