@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { COUPONS, SHIPPING, money } from "../../../components/catalog";
 import { getDatabasePool } from "../../../lib/server/db";
-import { sendOrderConfirmationEmail } from "../../../lib/server/email";
+import { sendAdminOrderNotificationEmail, sendOrderConfirmationEmail } from "../../../lib/server/email";
 import { getBankDetailsAsync, getWalletMerchant, processEasyPaisaPayment, processJazzCashPayment } from "../../../lib/server/payments";
 import { getCurrentUser } from "../../../lib/server/session";
 import { getAllowedShippingCountries, getAppUrl, getStripe } from "../../../lib/server/stripe";
@@ -300,21 +300,21 @@ export async function POST(request) {
 
       await connection.commit();
 
-      // Trigger asynchronous Order Confirmation Email
-      sendOrderConfirmationEmail({
+      const emailItems = itemRows.map((i) => ({
+        name: i.name,
+        short: i.short,
+        size: i.size,
+        img: i.img,
+        quantity: i.quantity,
+        unitPriceFormatted: money(i.unitPriceCents / 100),
+        totalFormatted: money(i.totalCents / 100),
+      }));
+      const orderEmailPayload = {
         orderId: publicId,
         customerName,
         email,
         phone,
-        items: itemRows.map((i) => ({
-          name: i.name,
-          short: i.short,
-          size: i.size,
-          img: i.img,
-          quantity: i.quantity,
-          unitPriceFormatted: money(i.unitPriceCents / 100),
-          totalFormatted: money(i.totalCents / 100),
-        })),
+        items: emailItems,
         subtotalFormatted: money(rawSubtotal / 100),
         discountFormatted: discount > 0 ? money(discount / 100) : null,
         couponCode: coupon || null,
@@ -323,7 +323,14 @@ export async function POST(request) {
         paymentMethod,
         paymentReference,
         address: [address, address2, city, country].filter(Boolean).join(", "),
-      }).catch((err) => console.error("Could not send confirmation email:", err.message));
+      };
+
+      sendOrderConfirmationEmail(orderEmailPayload).catch((err) =>
+        console.error("Could not send confirmation email:", err.message)
+      );
+      sendAdminOrderNotificationEmail(orderEmailPayload).catch((err) =>
+        console.error("Could not send admin order notification:", err.message)
+      );
 
       return NextResponse.json({
         orderId: publicId,
